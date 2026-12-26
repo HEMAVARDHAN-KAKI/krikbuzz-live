@@ -12,6 +12,7 @@ import AdminBar from './components/AdminBar.jsx';
 import ToastStack from './components/ToastStack.jsx';
 import OverMomentumChart from './components/OverMomentumChart.jsx';
 import PlayerAvatar from './components/PlayerAvatar.jsx';
+import CountryMap from './components/CountryMap.jsx';
 
 const TABS = [
   { id: 'feed', label: 'Ball Feed', icon: '⚡' },
@@ -23,6 +24,7 @@ const TABS = [
 
 export default function App() {
   const [matches, setMatches] = useState([]);
+  const [category, setCategory] = useState('men'); // 'men' | 'women'
   const [matchId, setMatchId] = useState('demo');
   const [activeTab, setActiveTab] = useState('feed');
   const [authState, setAuthState] = useState(() => getStoredAuth());
@@ -153,9 +155,28 @@ export default function App() {
 
   const currentMatchInfo = matches.find((m) => m.id === matchId);
   const activeInn = scorecard?.innings?.[scorecard.currentInnings - 1];
+  const menMatches = matches.filter((m) => (m.category || 'men') === 'men');
+  const womenMatches = matches.filter((m) => m.category === 'women');
+  const visibleMatches = category === 'women' ? womenMatches : menMatches;
+
+  function handleCategorySwitch(nextCat) {
+    setCategory(nextCat);
+    const list = nextCat === 'women' ? womenMatches : menMatches;
+    if (list.length > 0 && !list.some((m) => m.id === matchId)) {
+      setMatchId(list[0].id);
+    }
+  }
+
+  function handleMatchSelect(id) {
+    setMatchId(id);
+    const found = matches.find((m) => m.id === id);
+    if (found?.category && found.category !== category) {
+      setCategory(found.category);
+    }
+  }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${category === 'women' ? 'theme-women' : 'theme-men'}`}>
       <header className="topbar">
         <div className="brand">
           <div className="brand-mark" aria-hidden="true">K</div>
@@ -172,16 +193,16 @@ export default function App() {
         </div>
 
         <div className="topbar-actions">
-          {matches.length > 0 && (
+          {visibleMatches.length > 0 && (
             <>
               <label htmlFor="match-picker" className="sr-only">Select live match</label>
               <select
                 id="match-picker"
                 className="select-match"
                 value={matchId}
-                onChange={(e) => setMatchId(e.target.value)}
+                onChange={(e) => handleMatchSelect(e.target.value)}
               >
-                {matches.map((m) => (
+                {visibleMatches.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.title}
                   </option>
@@ -224,6 +245,60 @@ export default function App() {
       </header>
 
       <main id="main-content">
+        {/* Men's / Women's Cricket Section Switcher + Country-Map Fixture Strip */}
+        <section className="category-bar" aria-label="Cricket category switcher">
+          <div className="category-toggle" role="tablist" aria-label="Men's or Women's cricket">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={category === 'men'}
+              className={`cat-btn ${category === 'men' ? 'active men' : ''}`}
+              onClick={() => handleCategorySwitch('men')}
+            >
+              Men&apos;s Cricket
+              <span className="cat-count tabular">{menMatches.length}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={category === 'women'}
+              className={`cat-btn ${category === 'women' ? 'active women' : ''}`}
+              onClick={() => handleCategorySwitch('women')}
+            >
+              Women&apos;s Cricket
+              <span className="cat-count tabular">{womenMatches.length}</span>
+            </button>
+          </div>
+
+          {visibleMatches.length > 0 && (
+            <div className="fixture-strip" aria-label={`${category === 'women' ? "Women's" : "Men's"} matches`}>
+              {visibleMatches.map((m) => {
+                const isSelected = m.id === matchId;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className={`fixture-card ${isSelected ? 'selected' : ''} ${category === 'women' ? 'is-women' : ''}`}
+                    onClick={() => handleMatchSelect(m.id)}
+                  >
+                    <CountryMap team={m.teamA} size={26} live={m.isDemo} active={isSelected} />
+                    <span className="fixture-meta">
+                      <span className="fixture-teams">
+                        {m.teamA} vs {m.teamB}
+                      </span>
+                      <span className="fixture-sub">
+                        {m.isDemo && <span className="fixture-live-dot" aria-hidden="true" />}
+                        {m.format}
+                      </span>
+                    </span>
+                    <CountryMap team={m.teamB} size={26} live={m.isDemo} active={isSelected} />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
         {(status === 'offline' || isOfflineData) && (
           <div className="banner banner-offline" role="status">
             <span>You are viewing the offline cached scorecard snapshot. Live feed resumes automatically when back online.</span>
@@ -347,6 +422,7 @@ export default function App() {
                                 name={b.name}
                                 team={activeInn.battingTeam}
                                 role="batter"
+                                gender={scorecard?.category || category}
                                 size={30}
                                 out={b.out}
                                 active={!b.out && idx === 0}
@@ -383,6 +459,7 @@ export default function App() {
                                   name={bw.name}
                                   team={activeInn.bowlingTeam}
                                   role="bowler"
+                                  gender={scorecard?.category || category}
                                   size={30}
                                   active={idx === 0 && bw.wickets > 0}
                                 />

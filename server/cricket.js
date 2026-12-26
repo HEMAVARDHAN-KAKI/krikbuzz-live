@@ -314,6 +314,7 @@ export function computeMatchState(match, balls = []) {
   const scorecard = {
     matchId: match.id,
     title: match.title,
+    category: match.category || 'men',
     teamA,
     teamB,
     teamAName,

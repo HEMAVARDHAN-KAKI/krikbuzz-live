@@ -1686,6 +1686,211 @@ button, input, select, textarea {
   50% { transform: rotate(22deg); }
 }
 
+/* =====================================================================
+   Men's / Women's Cricket Switcher & Stylized Country Map Badges
+   ===================================================================== */
+.app-shell.theme-women .score-hero::before {
+  background: linear-gradient(90deg, #ec4899, #f59e0b, #a855f7, #10b981, #ec4899);
+  background-size: 260% 100%;
+}
+
+.category-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.category-toggle {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  gap: 4px;
+}
+.cat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  min-height: 34px;
+}
+.cat-btn:hover {
+  color: var(--text);
+}
+.cat-btn.active.men {
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(14, 165, 233, 0.35);
+}
+.cat-btn.active.women {
+  background: linear-gradient(135deg, #db2777, #ec4899);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(236, 72, 153, 0.35);
+}
+.cat-count {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.fixture-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.fixture-strip::-webkit-scrollbar { display: none; }
+
+.fixture-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+.fixture-card:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+.fixture-card.selected {
+  border-color: rgba(56, 189, 248, 0.7);
+  background: rgba(14, 165, 233, 0.14);
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.18);
+}
+.fixture-card.selected.is-women {
+  border-color: rgba(244, 114, 182, 0.75);
+  background: rgba(236, 72, 153, 0.14);
+  box-shadow: 0 4px 14px rgba(236, 72, 153, 0.18);
+}
+.fixture-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+.fixture-teams {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text);
+}
+.fixture-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.fixture-live-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--live);
+  animation: pulse 1.5s infinite;
+}
+
+/* Category badge on scoreboard */
+.category-pill {
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.category-pill.cat-men {
+  background: rgba(14, 165, 233, 0.18);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+.category-pill.cat-women {
+  background: rgba(236, 72, 153, 0.2);
+  color: #f9a8d4;
+  border: 1px solid rgba(244, 114, 182, 0.45);
+}
+
+/* Country Map SVG wrapper */
+.hero-maps-faceoff {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid var(--border);
+}
+.vs-pill {
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--gold);
+  letter-spacing: 0.06em;
+}
+.country-map-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+.country-map-wrap:hover {
+  transform: scale(1.1);
+}
+.country-map-svg {
+  display: block;
+}
+.cmap-pin-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cmapPinRipple 1.9s ease-out infinite;
+}
+@keyframes cmapPinRipple {
+  0% { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.cmap-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.cmap-country {
+  font-size: 12px;
+  font-weight: 800;
+}
+.cmap-city {
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+/* Women's avatar gentle ponytail sway */
+.player-avatar.is-women.is-alive .av-ponytail {
+  transform-origin: 20px 24px;
+  animation: avPonytail 2.6s ease-in-out infinite var(--av-delay, 0s);
+}
+@keyframes avPonytail {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(8deg); }
+}
+
 /* Respect accessibility reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

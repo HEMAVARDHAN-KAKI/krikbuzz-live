@@ -1,9 +1,11 @@
 import React from 'react';
 import PlayerAvatar from './PlayerAvatar.jsx';
+import CountryMap from './CountryMap.jsx';
 
 export default function InningsSummary({ summaries, scorecard }) {
   const inn1 = scorecard?.innings?.[0];
   const inn2 = scorecard?.innings?.[1];
+  const category = scorecard?.category || 'men';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -42,8 +44,9 @@ export default function InningsSummary({ summaries, scorecard }) {
       {[inn1, inn2].filter(Boolean).map((inn) => (
         <div key={inn.innings} className="card">
           <div className="card-header">
-            <h3 className="card-title">
-              {inn.battingTeamName} Innings {inn.innings}
+            <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+              <CountryMap team={inn.battingTeam} size={30} active />
+              <span>{inn.battingTeamName} Innings {inn.innings}</span>
             </h3>
             <span className="chip tabular">
               {inn.runs}/{inn.wickets} ({inn.overs} ov · RR {inn.runRate})
@@ -74,6 +77,7 @@ export default function InningsSummary({ summaries, scorecard }) {
                             name={b.name}
                             team={inn.battingTeam}
                             role="batter"
+                            gender={category}
                             size={34}
                             out={b.out}
                             active={!b.out && idx === 0}
@@ -119,6 +123,7 @@ export default function InningsSummary({ summaries, scorecard }) {
                               name={bw.name}
                               team={inn.bowlingTeam}
                               role="bowler"
+                              gender={category}
                               size={34}
                               active={idx === 0 && bw.wickets > 0}
                             />

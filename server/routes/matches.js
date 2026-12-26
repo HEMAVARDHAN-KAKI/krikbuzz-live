@@ -10,6 +10,7 @@ export function createMatchesRouter({ db, auth, engine }) {
     return {
       id: match.id,
       title: match.title,
+      category: match.category || 'men',
       teamA: match.team_a,
       teamAName: match.team_a_name,
       teamB: match.team_b,
@@ -25,9 +26,11 @@ export function createMatchesRouter({ db, auth, engine }) {
     };
   }
 
-  // GET /api/matches
-  router.get('/', (_req, res) => {
-    const rows = db.listMatches();
+  // GET /api/matches?category=men|women
+  router.get('/', (req, res) => {
+    const rawCat = String(req.query.category || '').trim().toLowerCase();
+    const category = rawCat === 'men' || rawCat === 'women' ? rawCat : undefined;
+    const rows = db.listMatches(category);
     return res.json({ matches: rows.map(formatMatchSummary) });
   });
 

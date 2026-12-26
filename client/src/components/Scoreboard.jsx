@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import OdometerNumber from './OdometerNumber.jsx';
 import EventOverlay from './EventOverlay.jsx';
 import PlayerAvatar from './PlayerAvatar.jsx';
+import CountryMap from './CountryMap.jsx';
 
 export function getBallClass(ball) {
   if (ball.isWicket) return 'dot-w';
@@ -109,6 +110,8 @@ export default function Scoreboard({ scorecard, matchInfo, status, isOfflineData
   const winProb = calcWinProbability(scorecard);
   const statusPill = getStatusBadgeLabel(scorecard.lastBall);
   const legalInCurrentOver = (scorecard.legalBalls || 0) % 6;
+  const category = scorecard.category || matchInfo?.category || 'men';
+  const isWomen = category === 'women';
 
   const liveAriaText = `${scorecard.battingTeamName} ${scorecard.runs} for ${scorecard.wickets} in ${scorecard.overs} overs. Run rate ${scorecard.runRate}.`;
 
@@ -126,9 +129,27 @@ export default function Scoreboard({ scorecard, matchInfo, status, isOfflineData
 
       <div className="score-top">
         <div className="match-meta">
+          <span className={`category-pill ${isWomen ? 'cat-women' : 'cat-men'}`}>
+            {isWomen ? "WOMEN'S" : "MEN'S"}
+          </span>
           <span className="format-tag">{matchInfo?.format || `${scorecard.oversLimit} Overs`}</span>
           <span>{matchInfo?.venue || 'Stadium Live'}</span>
           {scorecard.cycle > 1 && <span className="chip">Loop #{scorecard.cycle}</span>}
+        </div>
+        <div className="hero-maps-faceoff" aria-label={`${scorecard.teamAName} versus ${scorecard.teamBName} country maps`}>
+          <CountryMap
+            team={scorecard.teamA}
+            size={34}
+            live={status === 'live'}
+            active={scorecard.battingTeam === scorecard.teamA}
+          />
+          <span className="vs-pill">VS</span>
+          <CountryMap
+            team={scorecard.teamB}
+            size={34}
+            live={status === 'live'}
+            active={scorecard.battingTeam === scorecard.teamB}
+          />
         </div>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           {isOfflineData && <span className="chip warn">Cached snapshot</span>}
@@ -142,6 +163,12 @@ export default function Scoreboard({ scorecard, matchInfo, status, isOfflineData
       <div className="score-main-row">
         <div className="team-score-block">
           <div className="team-code-line">
+            <CountryMap
+              team={scorecard.battingTeam}
+              size={34}
+              live={status === 'live'}
+              active
+            />
             <span className="team-badge" aria-hidden="true">{scorecard.battingTeam}</span>
             <span className="team-name">{scorecard.battingTeamName}</span>
             <span className="card-sub">vs {scorecard.bowlingTeamName}</span>
@@ -283,6 +310,7 @@ export default function Scoreboard({ scorecard, matchInfo, status, isOfflineData
                 name={scorecard.lastBall?.batter || activeInn.batters[0].name}
                 team={activeInn.battingTeam}
                 role="batter"
+                gender={category}
                 size={38}
                 active={!scorecard.lastBall?.isWicket}
                 celebrate={scorecard.lastBall?.runs === 4 || scorecard.lastBall?.runs === 6}
@@ -305,6 +333,7 @@ export default function Scoreboard({ scorecard, matchInfo, status, isOfflineData
                 name={scorecard.lastBall?.bowler || activeInn.bowlers[0].name}
                 team={activeInn.bowlingTeam}
                 role="bowler"
+                gender={category}
                 size={38}
                 active
                 celebrate={Boolean(scorecard.lastBall?.isWicket)}

@@ -41,6 +41,7 @@ export function createDb(customPath) {
       cycle INTEGER NOT NULL DEFAULT 1,
       cycle_start_seq INTEGER NOT NULL DEFAULT 0,
       is_demo INTEGER NOT NULL DEFAULT 0,
+      category TEXT NOT NULL DEFAULT 'men' CHECK (category IN ('men', 'women')),
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -121,6 +122,12 @@ export function createDb(customPath) {
     );
   `);
 
+  // Idempotent migration for existing databases created before `category` existed
+  const matchCols = sql.prepare('PRAGMA table_info(matches)').all();
+  if (!matchCols.some((c) => c.name === 'category')) {
+    sql.exec("ALTER TABLE matches ADD COLUMN category TEXT NOT NULL DEFAULT 'men';");
+  }
+
   function seed() {
     const now = new Date().toISOString();
     const existingAdmin = sql.prepare('SELECT id FROM users WHERE email = ?').get(config.adminEmail);
@@ -133,8 +140,8 @@ export function createDb(customPath) {
     const demoMatch = sql.prepare('SELECT id FROM matches WHERE id = ?').get(config.demoMatchId);
     if (!demoMatch) {
       sql.prepare(
-        `INSERT INTO matches (id, title, team_a, team_a_name, team_b, team_b_name, venue, format, overs_limit, status, cycle, cycle_start_seq, is_demo, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'live', 1, 0, 1, ?, ?)`
+        `INSERT INTO matches (id, title, team_a, team_a_name, team_b, team_b_name, venue, format, overs_limit, status, cycle, cycle_start_seq, is_demo, category, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'live', 1, 0, 1, 'men', ?, ?)`
       ).run(
         config.demoMatchId,
         'IND vs AUS · Live T5 Blitz',
@@ -153,8 +160,8 @@ export function createDb(customPath) {
     const secondMatch = sql.prepare('SELECT id FROM matches WHERE id = ?').get('mumbai-chennai');
     if (!secondMatch) {
       sql.prepare(
-        `INSERT INTO matches (id, title, team_a, team_a_name, team_b, team_b_name, venue, format, overs_limit, status, cycle, cycle_start_seq, is_demo, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'live', 1, 0, 0, ?, ?)`
+        `INSERT INTO matches (id, title, team_a, team_a_name, team_b, team_b_name, venue, format, overs_limit, status, cycle, cycle_start_seq, is_demo, category, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'live', 1, 0, 0, 'men', ?, ?)`
       ).run(
         'mumbai-chennai',
         'MI vs CSK · Rivalry Classic',
@@ -164,6 +171,46 @@ export function createDb(customPath) {
         'Chennai',
         'M. A. Chidambaram Stadium, Chennai',
         'T6 Showcase',
+        6,
+        now,
+        now
+      );
+    }
+
+    const womenLiveMatch = sql.prepare('SELECT id FROM matches WHERE id = ?').get('ind-w-aus-w');
+    if (!womenLiveMatch) {
+      sql.prepare(
+        `INSERT INTO matches (id, title, team_a, team_a_name, team_b, team_b_name, venue, format, overs_limit, status, cycle, cycle_start_seq, is_demo, category, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'live', 1, 0, 1, 'women', ?, ?)`
+      ).run(
+        'ind-w-aus-w',
+        'IND-W vs AUS-W · Live T5 Blitz',
+        'IND-W',
+        'India Women',
+        'AUS-W',
+        'Australia Women',
+        'DY Patil Stadium, Navi Mumbai',
+        "Women's T5 Live",
+        5,
+        now,
+        now
+      );
+    }
+
+    const womenClassicMatch = sql.prepare('SELECT id FROM matches WHERE id = ?').get('mi-w-rcb-w');
+    if (!womenClassicMatch) {
+      sql.prepare(
+        `INSERT INTO matches (id, title, team_a, team_a_name, team_b, team_b_name, venue, format, overs_limit, status, cycle, cycle_start_seq, is_demo, category, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'live', 1, 0, 0, 'women', ?, ?)`
+      ).run(
+        'mi-w-rcb-w',
+        'MI-W vs RCB-W · WPL Classic',
+        'MI-W',
+        'Mumbai Women',
+        'RCB-W',
+        'Bengaluru Women',
+        'M. Chinnaswamy Stadium, Bengaluru',
+        'WPL T6 Showcase',
         6,
         now,
         now
@@ -259,8 +306,13 @@ export function createDb(customPath) {
   }
 
   // ---- Matches & Balls ----
-  function listMatches() {
-    return sql.prepare('SELECT * FROM matches ORDER BY is_demo DESC, created_at ASC').all();
+  function listMatches(category) {
+    if (category === 'men' || category === 'women') {
+      return sql
+        .prepare('SELECT * FROM matches WHERE category = ? ORDER BY is_demo DESC, created_at ASC')
+        .all(category);
+    }
+    return sql.prepare('SELECT * FROM matches ORDER BY category ASC, is_demo DESC, created_at ASC').all();
   }
 
   function getMatch(matchId) {

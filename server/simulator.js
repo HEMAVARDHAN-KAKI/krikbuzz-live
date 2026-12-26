@@ -19,6 +19,22 @@ const ROSTERS = {
     batters: ['R. Gaikwad', 'D. Conway', 'A. Rahane', 'S. Dube', 'MS Dhoni', 'R. Jadeja', 'M. Ali', 'D. Chahar', 'M. Pathirana', 'M. Theekshana', 'T. Deshpande'],
     bowlers: ['D. Chahar', 'M. Pathirana', 'R. Jadeja', 'M. Theekshana', 'T. Deshpande'],
   },
+  'IND-W': {
+    batters: ['S. Mandhana', 'S. Verma', 'J. Rodrigues', 'H. Kaur', 'R. Ghosh', 'D. Sharma', 'P. Vastrakar', 'A. Reddy', 'S. Patil', 'R. Singh', 'R. Yadav'],
+    bowlers: ['R. Singh', 'P. Vastrakar', 'D. Sharma', 'R. Yadav', 'S. Patil', 'A. Reddy'],
+  },
+  'AUS-W': {
+    batters: ['A. Healy', 'B. Mooney', 'E. Perry', 'T. McGrath', 'A. Gardner', 'P. Litchfield', 'G. Harris', 'A. Sutherland', 'A. King', 'G. Wareham', 'M. Schutt'],
+    bowlers: ['M. Schutt', 'E. Perry', 'A. Sutherland', 'A. Gardner', 'A. King', 'G. Wareham'],
+  },
+  'MI-W': {
+    batters: ['H. Matthews', 'Y. Bhatia', 'N. Sciver-Brunt', 'H. Kaur', 'A. Kerr', 'S. Sajana', 'P. Vastrakar', 'A. Kaur', 'S. Ishaque', 'S. Ismail', 'J. Kalita'],
+    bowlers: ['S. Ismail', 'N. Sciver-Brunt', 'H. Matthews', 'A. Kerr', 'S. Ishaque'],
+  },
+  'RCB-W': {
+    batters: ['S. Mandhana', 'S. Devine', 'E. Perry', 'R. Ghosh', 'S. Meghana', 'G. Wareham', 'S. Patil', 'A. Sobhana', 'R. Singh', 'K. Ahuja', 'E. Bisht'],
+    bowlers: ['R. Singh', 'S. Devine', 'E. Perry', 'S. Patil', 'A. Sobhana'],
+  },
 };
 
 const WICKET_TYPES = ['caught', 'bowled', 'lbw', 'caught behind', 'run out'];
@@ -288,20 +304,26 @@ export function createMatchEngine({ db, bus }) {
     }
     if (demoTimer) return;
 
-    // Ensure demo match has a few initial balls so first-time visitors see a lively match immediately
-    const existing = db.getBallsForCurrentCycle(config.demoMatchId);
-    if (existing.length === 0) {
-      for (let i = 0; i < 4; i++) {
-        simulateBall(config.demoMatchId, { autoResetIfCompleted: true });
+    const liveDemoIds = [config.demoMatchId, 'ind-w-aus-w'].filter((id) => Boolean(db.getMatch(id)));
+
+    // Ensure every live demo match has a few initial balls so visitors see lively action right away
+    for (const id of liveDemoIds) {
+      const existing = db.getBallsForCurrentCycle(id);
+      if (existing.length === 0) {
+        for (let i = 0; i < 4; i++) {
+          simulateBall(id, { autoResetIfCompleted: true });
+        }
       }
     }
 
-    console.log(`[sim] Always-live simulator running for match "${config.demoMatchId}" every ${config.simIntervalMs}ms`);
+    console.log(`[sim] Always-live simulator running for matches [${liveDemoIds.join(', ')}] every ${config.simIntervalMs}ms`);
     demoTimer = setInterval(() => {
-      try {
-        simulateBall(config.demoMatchId, { autoResetIfCompleted: true });
-      } catch (err) {
-        console.error('[sim] error:', err.message);
+      for (const id of liveDemoIds) {
+        try {
+          simulateBall(id, { autoResetIfCompleted: true });
+        } catch (err) {
+          console.error(`[sim:${id}] error:`, err.message);
+        }
       }
     }, config.simIntervalMs);
     demoTimer.unref?.();

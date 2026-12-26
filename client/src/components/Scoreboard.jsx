@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import OdometerNumber from './OdometerNumber.jsx';
 import EventOverlay from './EventOverlay.jsx';
+import PlayerAvatar from './PlayerAvatar.jsx';
 
 export function getBallClass(ball) {
   if (ball.isWicket) return 'dot-w';
@@ -275,18 +276,49 @@ export default function Scoreboard({ scorecard, matchInfo, status, isOfflineData
       )}
 
       {activeInn && (activeInn.batters?.length > 0 || activeInn.bowlers?.length > 0) && (
-        <div className="card-sub" style={{ marginTop: 8, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+        <div className="hero-matchup-strip">
           {activeInn.batters?.[0] && (
-            <span>
-              Top Bat: <strong>{activeInn.batters[0].name}</strong>{' '}
-              <span className="tabular">{activeInn.batters[0].runs}({activeInn.batters[0].balls})</span>
-            </span>
+            <div className="hero-player-chip">
+              <PlayerAvatar
+                name={scorecard.lastBall?.batter || activeInn.batters[0].name}
+                team={activeInn.battingTeam}
+                role="batter"
+                size={38}
+                active={!scorecard.lastBall?.isWicket}
+                celebrate={scorecard.lastBall?.runs === 4 || scorecard.lastBall?.runs === 6}
+                out={Boolean(scorecard.lastBall?.isWicket)}
+              />
+              <div>
+                <div className="stat-label">At Crease</div>
+                <div className="hero-player-name">
+                  {activeInn.batters[0].name}{' '}
+                  <span className="tabular hero-player-stat">
+                    {activeInn.batters[0].runs}({activeInn.batters[0].balls})
+                  </span>
+                </div>
+              </div>
+            </div>
           )}
           {activeInn.bowlers?.[0] && (
-            <span>
-              Bowling: <strong>{activeInn.bowlers[0].name}</strong>{' '}
-              <span className="tabular">{activeInn.bowlers[0].wickets}/{activeInn.bowlers[0].runs} ({activeInn.bowlers[0].overs})</span>
-            </span>
+            <div className="hero-player-chip">
+              <PlayerAvatar
+                name={scorecard.lastBall?.bowler || activeInn.bowlers[0].name}
+                team={activeInn.bowlingTeam}
+                role="bowler"
+                size={38}
+                active
+                celebrate={Boolean(scorecard.lastBall?.isWicket)}
+              />
+              <div>
+                <div className="stat-label">Top Bowler</div>
+                <div className="hero-player-name">
+                  {activeInn.bowlers[0].name}{' '}
+                  <span className="tabular hero-player-stat">
+                    {activeInn.bowlers[0].wickets}/{activeInn.bowlers[0].runs} ({activeInn.bowlers[0].overs})
+                  </span>
+                </div>
+              </div>
+            </div>
           )}
         </div>
       )}

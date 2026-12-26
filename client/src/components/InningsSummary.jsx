@@ -1,4 +1,5 @@
 import React from 'react';
+import PlayerAvatar from './PlayerAvatar.jsx';
 
 export default function InningsSummary({ summaries, scorecard }) {
   const inn1 = scorecard?.innings?.[0];
@@ -65,12 +66,24 @@ export default function InningsSummary({ summaries, scorecard }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {inn.batters.map((b) => (
+                  {inn.batters.map((b, idx) => (
                     <tr key={b.name}>
                       <td>
-                        <span className="player-name">{b.name}</span>
-                        {!b.out && <span className="player-notout">*</span>}
-                        {b.out && <div className="player-out">{b.dismissal}</div>}
+                        <div className="player-cell">
+                          <PlayerAvatar
+                            name={b.name}
+                            team={inn.battingTeam}
+                            role="batter"
+                            size={34}
+                            out={b.out}
+                            active={!b.out && idx === 0}
+                          />
+                          <div>
+                            <span className="player-name">{b.name}</span>
+                            {!b.out && <span className="player-notout">*</span>}
+                            {b.out && <div className="player-out">{b.dismissal}</div>}
+                          </div>
+                        </div>
                       </td>
                       <td className="num tabular" style={{ fontWeight: 800 }}>{b.runs}</td>
                       <td className="num tabular">{b.balls}</td>
@@ -98,9 +111,20 @@ export default function InningsSummary({ summaries, scorecard }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {inn.bowlers.map((bw) => (
+                    {inn.bowlers.map((bw, idx) => (
                       <tr key={bw.name}>
-                        <td className="player-name">{bw.name}</td>
+                        <td>
+                          <div className="player-cell">
+                            <PlayerAvatar
+                              name={bw.name}
+                              team={inn.bowlingTeam}
+                              role="bowler"
+                              size={34}
+                              active={idx === 0 && bw.wickets > 0}
+                            />
+                            <span className="player-name">{bw.name}</span>
+                          </div>
+                        </td>
                         <td className="num tabular">{bw.overs}</td>
                         <td className="num tabular">{bw.runs}</td>
                         <td className="num tabular" style={{ fontWeight: 800, color: bw.wickets > 0 ? '#fca5a5' : undefined }}>

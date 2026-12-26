@@ -11,6 +11,7 @@ import AuthModal from './components/AuthModal.jsx';
 import AdminBar from './components/AdminBar.jsx';
 import ToastStack from './components/ToastStack.jsx';
 import OverMomentumChart from './components/OverMomentumChart.jsx';
+import PlayerAvatar from './components/PlayerAvatar.jsx';
 
 const TABS = [
   { id: 'feed', label: 'Ball Feed', icon: '⚡' },
@@ -338,11 +339,23 @@ export default function App() {
                       </tr>
                     </thead>
                     <tbody>
-                      {activeInn.batters.slice(0, 5).map((b) => (
+                      {activeInn.batters.slice(0, 5).map((b, idx) => (
                         <tr key={b.name}>
                           <td>
-                            <span className="player-name">{b.name}</span>
-                            {!b.out && <span className="player-notout">*</span>}
+                            <div className="player-cell">
+                              <PlayerAvatar
+                                name={b.name}
+                                team={activeInn.battingTeam}
+                                role="batter"
+                                size={30}
+                                out={b.out}
+                                active={!b.out && idx === 0}
+                              />
+                              <span className="player-name">
+                                {b.name}
+                                {!b.out && <span className="player-notout">*</span>}
+                              </span>
+                            </div>
                           </td>
                           <td className="num tabular" style={{ fontWeight: 800 }}>{b.runs}</td>
                           <td className="num tabular">{b.balls}</td>
@@ -362,9 +375,20 @@ export default function App() {
                         </tr>
                       </thead>
                       <tbody>
-                        {activeInn.bowlers.slice(0, 4).map((bw) => (
+                        {activeInn.bowlers.slice(0, 4).map((bw, idx) => (
                           <tr key={bw.name}>
-                            <td className="player-name">{bw.name}</td>
+                            <td>
+                              <div className="player-cell">
+                                <PlayerAvatar
+                                  name={bw.name}
+                                  team={activeInn.bowlingTeam}
+                                  role="bowler"
+                                  size={30}
+                                  active={idx === 0 && bw.wickets > 0}
+                                />
+                                <span className="player-name">{bw.name}</span>
+                              </div>
+                            </td>
                             <td className="num tabular">{bw.overs}</td>
                             <td className="num tabular">{bw.runs}</td>
                             <td className="num tabular" style={{ fontWeight: 800 }}>{bw.wickets}</td>

@@ -1557,6 +1557,135 @@ button, input, select, textarea {
   font-weight: 700;
 }
 
+/* =====================================================================
+   Animated Player Avatars (Scoreboard Hero + Mini & Full Scorecards)
+   ===================================================================== */
+.player-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-matchup-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.hero-player-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 11px 6px 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid var(--border);
+}
+.hero-player-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.15;
+}
+.hero-player-stat {
+  color: #7dd3fc;
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+.player-avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  transition: transform 0.2s ease, filter 0.25s ease;
+}
+.player-avatar:hover {
+  transform: scale(1.12);
+}
+.player-avatar.is-out {
+  filter: grayscale(0.85) brightness(0.8);
+}
+.player-avatar-svg {
+  display: block;
+  border-radius: 50%;
+  overflow: visible;
+}
+
+/* Pulsing aura ring for active striker / leading bowler */
+.av-aura {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--av-accent, var(--accent));
+  opacity: 0;
+  animation: avAuraPulse 2.1s ease-out infinite var(--av-delay, 0s);
+  pointer-events: none;
+}
+@keyframes avAuraPulse {
+  0% { transform: scale(0.96); opacity: 0.75; }
+  100% { transform: scale(1.26); opacity: 0; }
+}
+
+/* Gentle breathing motion for alive players */
+.player-avatar.is-alive .av-body {
+  transform-origin: 32px 60px;
+  animation: avBreathe 2.8s ease-in-out infinite var(--av-delay, 0s);
+}
+@keyframes avBreathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-1.2px) scaleY(1.018); }
+}
+
+/* Periodic natural eye blink */
+.player-avatar.is-alive .av-eyes {
+  transform-origin: 32px 26.5px;
+  animation: avBlink 4.6s ease-in-out infinite var(--av-delay, 0s);
+}
+@keyframes avBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.12); }
+}
+
+/* Batter animated bat swing (ready stance) */
+.player-avatar.role-batter.is-alive .av-bat {
+  transform-origin: 51px 22px;
+  animation: avBatReady 2.4s ease-in-out infinite var(--av-delay, 0s);
+}
+@keyframes avBatReady {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(9deg); }
+}
+
+/* Bowler animated cricket ball bob & seam spin */
+.player-avatar.role-bowler.is-alive .av-ball {
+  transform-origin: 51px 42px;
+  animation: avBallSpin 2.1s ease-in-out infinite var(--av-delay, 0s);
+}
+@keyframes avBallSpin {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4.5px) rotate(160deg); }
+}
+
+/* Celebratory bounce on 4 / 6 / Wicket */
+.player-avatar.is-celebrate {
+  animation: avCelebrate 0.65s cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+.player-avatar.is-celebrate.role-batter .av-bat {
+  animation: avBatCelebrate 0.5s ease-in-out 3;
+}
+@keyframes avCelebrate {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.12); }
+}
+@keyframes avBatCelebrate {
+  0%, 100% { transform: rotate(-18deg); }
+  50% { transform: rotate(22deg); }
+}
+
 /* Respect accessibility reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -156,6 +156,62 @@ const FLAG_META = {
     city: 'Bengaluru',
     render: () => <ClubCrestCircle bg="#111827" ring="#FACC15" accent="#DC2626" label="RCB" />,
   },
+  // Additional international flags for T20 / ODI / WTC rankings
+  PAK: {
+    country: 'Pakistan',
+    city: 'Lahore',
+    render: () => (
+      <g>
+        <rect width="11" height="40" fill="#FFFFFF" />
+        <rect x="11" width="29" height="40" fill="#01411C" />
+        <circle cx="25.5" cy="20" r="8" fill="#FFFFFF" />
+        <circle cx="28" cy="18.5" r="6.8" fill="#01411C" />
+        <circle cx="30" cy="16" r="2.1" fill="#FFFFFF" />
+      </g>
+    ),
+  },
+  SL: {
+    country: 'Sri Lanka',
+    city: 'Colombo',
+    render: () => (
+      <g>
+        <rect width="40" height="40" fill="#FFBE29" />
+        <rect x="3" y="4" width="7" height="32" fill="#00534E" />
+        <rect x="10" y="4" width="7" height="32" fill="#EB7400" />
+        <rect x="17" y="4" width="20" height="32" fill="#8D153A" />
+        <circle cx="27" cy="20" r="5" fill="#FFBE29" />
+      </g>
+    ),
+  },
+  BAN: {
+    country: 'Bangladesh',
+    city: 'Dhaka',
+    render: () => (
+      <g>
+        <rect width="40" height="40" fill="#006A4E" />
+        <circle cx="18" cy="20" r="9.5" fill="#F42A41" />
+      </g>
+    ),
+  },
+  WI: {
+    country: 'West Indies',
+    city: 'Bridgetown',
+    render: () => <ClubCrestCircle bg="#7B1F2E" ring="#FACC15" accent="#581421" label="WI" />,
+  },
+  // BBL circular crests
+  SYS: { country: 'Sydney Sixers', city: 'Sydney', render: () => <ClubCrestCircle bg="#EC4899" ring="#FFFFFF" accent="#BE185D" label="SYS" /> },
+  SCO: { country: 'Perth Scorchers', city: 'Perth', render: () => <ClubCrestCircle bg="#EA580C" ring="#111827" accent="#9A3412" label="SCO" /> },
+  BRH: { country: 'Brisbane Heat', city: 'Brisbane', render: () => <ClubCrestCircle bg="#0891B2" ring="#E0F2FE" accent="#0E7490" label="BRH" /> },
+  STA: { country: 'Melbourne Stars', city: 'Melbourne', render: () => <ClubCrestCircle bg="#16A34A" ring="#DCFCE7" accent="#15803D" label="STA" /> },
+  HBH: { country: 'Hobart Hurricanes', city: 'Hobart', render: () => <ClubCrestCircle bg="#7E22CE" ring="#F3E8FF" accent="#581C87" label="HBH" /> },
+  STR: { country: 'Adelaide Strikers', city: 'Adelaide', render: () => <ClubCrestCircle bg="#0284C7" ring="#BAE6FD" accent="#0369A1" label="STR" /> },
+  // SA20 circular crests
+  SEC: { country: 'Sunrisers EC', city: 'Gqeberha', render: () => <ClubCrestCircle bg="#F97316" ring="#111827" accent="#C2410C" label="SEC" /> },
+  DSG: { country: 'Durban SG', city: 'Durban', render: () => <ClubCrestCircle bg="#0369A1" ring="#38BDF8" accent="#0C4A6E" label="DSG" /> },
+  PC:  { country: 'Pretoria Capitals', city: 'Centurion', render: () => <ClubCrestCircle bg="#1D4ED8" ring="#FACC15" accent="#1E3A8A" label="PC" /> },
+  JSK: { country: 'Joburg SK', city: 'Johannesburg', render: () => <ClubCrestCircle bg="#EAB308" ring="#1E3A8A" accent="#CA8A04" label="JSK" textColor="#1E3A8A" /> },
+  MICT:{ country: 'MI Cape Town', city: 'Cape Town', render: () => <ClubCrestCircle bg="#004BA0" ring="#FACC15" accent="#00316E" label="MICT" /> },
+  PR:  { country: 'Paarl Royals', city: 'Paarl', render: () => <ClubCrestCircle bg="#DB2777" ring="#38BDF8" accent="#1E3A8A" label="PR" /> },
 };
 
 function resolveFlag(teamCode = '') {

@@ -2327,6 +2327,89 @@ button, input, select, textarea {
   margin-top: auto;
 }
 
+/* Format Switcher & Rankings Tables (T20, ODI, WTC, BBL, SA20) */
+.format-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+  scrollbar-width: none;
+}
+.format-pills::-webkit-scrollbar { display: none; }
+.format-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+.format-pill:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.format-pill.active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(16, 185, 129, 0.2));
+  border-color: rgba(56, 189, 248, 0.75);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.25);
+}
+.theme-women .format-pill.active {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.32), rgba(168, 85, 247, 0.22));
+  border-color: rgba(244, 114, 182, 0.8);
+}
+.format-pill-badge {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+}
+
+.subtab-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.rank-row-top {
+  background: rgba(245, 158, 11, 0.07);
+}
+.rank-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+.rank-badge.medal-1 { background: linear-gradient(135deg, #fde047, #d97706); color: #1e1b05; }
+.rank-badge.medal-2 { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #0f172a; }
+.rank-badge.medal-3 { background: linear-gradient(135deg, #fdba74, #b45309); color: #1c0f04; }
+
+.rank-delta {
+  font-size: 11px;
+  font-weight: 800;
+}
+.rank-delta.up { color: #34d399; }
+.rank-delta.down { color: #f87171; }
+.rank-delta.flat { color: var(--text-dim); }
+
 /* Respect accessibility reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import CountryMap from './CountryMap.jsx';
 import PlayerAvatar from './PlayerAvatar.jsx';
+import { FORMAT_TABS, FORMAT_RANKINGS } from '../data/rankingsData.js';
 
 const NEWS_FILTERS = ['Top Headlines', 'Latest', 'Player\'s Life', 'Analysis'];
 
@@ -58,6 +59,7 @@ export const UPCOMING_FIXTURES = [
   {
     id: 'up-1',
     category: 'men',
+    league: 'T20',
     format: '2nd T20I',
     venue: 'Sydney Cricket Ground, Sydney',
     teamA: 'AUS',
@@ -69,7 +71,8 @@ export const UPCOMING_FIXTURES = [
   {
     id: 'up-2',
     category: 'men',
-    format: '3rd Test, Day 1',
+    league: 'WTC',
+    format: '3rd Test, Day 1 (WTC)',
     venue: 'SuperSport Park, Centurion',
     teamA: 'SA',
     teamAName: 'South Africa',
@@ -78,8 +81,45 @@ export const UPCOMING_FIXTURES = [
     offsetSeconds: 5 * 3600 + 40 * 60,
   },
   {
+    id: 'up-4',
+    category: 'men',
+    league: 'ODI',
+    format: '1st ODI',
+    venue: 'Eden Gardens, Kolkata',
+    teamA: 'IND',
+    teamAName: 'India',
+    teamB: 'ENG',
+    teamBName: 'England',
+    offsetSeconds: 4 * 3600 + 10 * 60,
+  },
+  {
+    id: 'up-5',
+    category: 'men',
+    league: 'BBL',
+    format: 'BBL · 14th T20',
+    venue: 'Optus Stadium, Perth',
+    teamA: 'SCO',
+    teamAName: 'Perth Scorchers',
+    teamB: 'SYS',
+    teamBName: 'Sydney Sixers',
+    offsetSeconds: 1 * 3600 + 50 * 60,
+  },
+  {
+    id: 'up-6',
+    category: 'men',
+    league: 'SA20',
+    format: 'SA20 · Match 9',
+    venue: 'Newlands, Cape Town',
+    teamA: 'MICT',
+    teamAName: 'MI Cape Town',
+    teamB: 'SEC',
+    teamBName: 'Sunrisers EC',
+    offsetSeconds: 6 * 3600 + 15 * 60,
+  },
+  {
     id: 'up-3',
     category: 'women',
+    league: 'T20',
     format: "Women's T20I",
     venue: 'North Sydney Oval, Sydney',
     teamA: 'AUS-W',
@@ -87,6 +127,42 @@ export const UPCOMING_FIXTURES = [
     teamB: 'ENG-W',
     teamBName: 'England Women',
     offsetSeconds: 3 * 3600 + 15 * 60,
+  },
+  {
+    id: 'up-7',
+    category: 'women',
+    league: 'ODI',
+    format: "Women's ODI",
+    venue: 'Wankhede Stadium, Mumbai',
+    teamA: 'IND-W',
+    teamAName: 'India Women',
+    teamB: 'SA-W',
+    teamBName: 'South Africa Women',
+    offsetSeconds: 4 * 3600 + 45 * 60,
+  },
+  {
+    id: 'up-8',
+    category: 'women',
+    league: 'BBL',
+    format: 'WBBL · Match 12',
+    venue: 'Gabba, Brisbane',
+    teamA: 'BRH',
+    teamAName: 'Brisbane Heat W',
+    teamB: 'SYS',
+    teamBName: 'Sydney Sixers W',
+    offsetSeconds: 2 * 3600 + 5 * 60,
+  },
+  {
+    id: 'up-9',
+    category: 'women',
+    league: 'SA20',
+    format: 'WPL / T20 League',
+    venue: 'SuperSport Park, Centurion',
+    teamA: 'PC',
+    teamAName: 'Pretoria W',
+    teamB: 'SEC',
+    teamBName: 'Eastern Cape W',
+    offsetSeconds: 7 * 3600 + 10 * 60,
   },
 ];
 
@@ -275,72 +351,110 @@ export function TeamsView({ matches, category, onOpenMatch }) {
 }
 
 export function FixturesView({ matches, category, tickSeconds, onOpenMatch }) {
-  const live = matches.filter((m) => (m.category || 'men') === category);
-  const upcoming = UPCOMING_FIXTURES.filter((u) => u.category === category);
+  const [formatFilter, setFormatFilter] = useState('ALL');
+  const live = matches.filter((m) => (m.category || 'men') === category && (formatFilter === 'ALL' || formatFilter === 'T20'));
+  const upcoming = UPCOMING_FIXTURES.filter(
+    (u) => u.category === category && (formatFilter === 'ALL' || u.league === formatFilter)
+  );
 
   return (
     <section className="portal-section">
       <div className="portal-section-head">
         <div>
           <h2 className="portal-heading">Cricket Schedule · {category === 'women' ? "Women's" : "Men's"}</h2>
-          <div className="card-sub">Live fixtures and upcoming match countdowns</div>
+          <div className="card-sub">Filter by T20, ODI, WTC, BBL, and SA20</div>
         </div>
       </div>
 
-      <h3 className="portal-subhead">Live &amp; Active</h3>
-      <div className="portal-grid" style={{ marginBottom: 18 }}>
-        {live.map((m) => (
-          <div key={m.id} className="card portal-item-card">
-            <div className="card-header">
-              <span className="card-sub">{m.format}, {m.venue}</span>
-              {m.isDemo ? <span className="crex-live-tag"><span className="crex-live-dot" />Live</span> : <span className="chip">Ready</span>}
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div className="crex-team-row">
-                  <CountryMap team={m.teamA} size={24} live={m.isDemo} active />
-                  <span className="crex-team-code">{m.teamA}</span>
-                  <span className="card-sub tabular">{m.scorecard?.innings?.[0]?.runs || 0}-{m.scorecard?.innings?.[0]?.wickets || 0} ({m.scorecard?.innings?.[0]?.overs || '0.0'})</span>
-                </div>
-                <div className="crex-team-row">
-                  <CountryMap team={m.teamB} size={24} live={m.isDemo} />
-                  <span className="crex-team-code">{m.teamB}</span>
-                  <span className="card-sub tabular">
-                    {(m.scorecard?.innings?.[1]?.legalBalls || 0) > 0
-                      ? `${m.scorecard.innings[1].runs}-${m.scorecard.innings[1].wickets} (${m.scorecard.innings[1].overs})`
-                      : 'Yet to bat'}
-                  </span>
-                </div>
-              </div>
-              <button type="button" className="btn btn-sm btn-primary" onClick={() => onOpenMatch(m.id)}>
-                Watch Live
-              </button>
-            </div>
-          </div>
+      <div className="format-pills" role="tablist" aria-label="Filter schedule by format">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={formatFilter === 'ALL'}
+          className={`format-pill ${formatFilter === 'ALL' ? 'active' : ''}`}
+          onClick={() => setFormatFilter('ALL')}
+        >
+          All Formats
+        </button>
+        {FORMAT_TABS.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            role="tab"
+            aria-selected={formatFilter === f.id}
+            className={`format-pill ${formatFilter === f.id ? 'active' : ''}`}
+            onClick={() => setFormatFilter(f.id)}
+          >
+            {category === 'women' && f.id === 'BBL' ? 'WBBL' : f.label}
+          </button>
         ))}
       </div>
 
-      <h3 className="portal-subhead">Upcoming Countdowns</h3>
-      <div className="portal-grid">
-        {upcoming.map((u) => (
-          <div key={u.id} className="card portal-item-card">
-            <div className="card-header">
-              <span className="card-sub">{u.format}, {u.venue}</span>
-              <span className="chip warn tabular">Starting In {formatCountdown(u.offsetSeconds - tickSeconds)}</span>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <div className="crex-team-row">
-                <CountryMap team={u.teamA} size={26} />
-                <span style={{ fontWeight: 700 }}>{u.teamAName}</span>
+      {live.length > 0 && (
+        <>
+          <h3 className="portal-subhead">Live &amp; Active</h3>
+          <div className="portal-grid" style={{ marginBottom: 18 }}>
+            {live.map((m) => (
+              <div key={m.id} className="card portal-item-card">
+                <div className="card-header">
+                  <span className="card-sub">{m.format}, {m.venue}</span>
+                  {m.isDemo ? <span className="crex-live-tag"><span className="crex-live-dot" />Live</span> : <span className="chip">Ready</span>}
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <div className="crex-team-row">
+                      <CountryMap team={m.teamA} size={24} live={m.isDemo} active />
+                      <span className="crex-team-code">{m.teamA}</span>
+                      <span className="card-sub tabular">{m.scorecard?.innings?.[0]?.runs || 0}-{m.scorecard?.innings?.[0]?.wickets || 0} ({m.scorecard?.innings?.[0]?.overs || '0.0'})</span>
+                    </div>
+                    <div className="crex-team-row">
+                      <CountryMap team={m.teamB} size={24} live={m.isDemo} />
+                      <span className="crex-team-code">{m.teamB}</span>
+                      <span className="card-sub tabular">
+                        {(m.scorecard?.innings?.[1]?.legalBalls || 0) > 0
+                          ? `${m.scorecard.innings[1].runs}-${m.scorecard.innings[1].wickets} (${m.scorecard.innings[1].overs})`
+                          : 'Yet to bat'}
+                      </span>
+                    </div>
+                  </div>
+                  <button type="button" className="btn btn-sm btn-primary" onClick={() => onOpenMatch(m.id)}>
+                    Watch Live
+                  </button>
+                </div>
               </div>
-              <div className="crex-team-row">
-                <CountryMap team={u.teamB} size={26} />
-                <span style={{ fontWeight: 700 }}>{u.teamBName}</span>
-              </div>
-            </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </>
+      )}
+
+      <h3 className="portal-subhead">Upcoming Countdowns</h3>
+      {upcoming.length === 0 ? (
+        <div className="card empty-state">No upcoming fixtures for this format right now.</div>
+      ) : (
+        <div className="portal-grid">
+          {upcoming.map((u) => (
+            <div key={u.id} className="card portal-item-card">
+              <div className="card-header">
+                <span className="card-sub">
+                  <span className="ai-tag" style={{ marginLeft: 0, marginRight: 6 }}>{u.league}</span>
+                  {u.format}, {u.venue}
+                </span>
+                <span className="chip warn tabular">Starting In {formatCountdown(u.offsetSeconds - tickSeconds)}</span>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div className="crex-team-row">
+                  <CountryMap team={u.teamA} size={26} />
+                  <span style={{ fontWeight: 700 }}>{u.teamAName}</span>
+                </div>
+                <div className="crex-team-row">
+                  <CountryMap team={u.teamB} size={26} />
+                  <span style={{ fontWeight: 700 }}>{u.teamBName}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -460,8 +574,21 @@ export function StatsCornerView({ matches, category }) {
   );
 }
 
+function RankDelta({ delta = 0 }) {
+  if (delta > 0) return <span className="rank-delta up tabular">▲ +{delta}</span>;
+  if (delta < 0) return <span className="rank-delta down tabular">▼ {delta}</span>;
+  return <span className="rank-delta flat">—</span>;
+}
+
 export function RankingsView({ matches, category }) {
-  const rows = useMemo(() => {
+  const [formatId, setFormatId] = useState('T20'); // T20 | ODI | WTC | BBL | SA20
+  const [subTab, setSubTab] = useState('teams');   // teams | batters | bowlers
+
+  const formatMeta = FORMAT_TABS.find((f) => f.id === formatId) || FORMAT_TABS[0];
+  const dataset = FORMAT_RANKINGS[category]?.[formatId] || FORMAT_RANKINGS.men.T20;
+
+  // Live computed ratings straight from active Krikbuzz simulator matches
+  const liveRows = useMemo(() => {
     const map = new Map();
     for (const m of matches) {
       if ((m.category || 'men') !== category) continue;
@@ -482,37 +609,198 @@ export function RankingsView({ matches, category }) {
       .sort((a, b) => b.rating - a.rating);
   }, [matches, category]);
 
+  const displayTitle =
+    category === 'women' && formatId === 'BBL'
+      ? "WBBL (Women's Big Bash)"
+      : category === 'women' && formatId === 'SA20'
+      ? "Women's Franchise T20 / WPL"
+      : `${category === 'women' ? "Women's" : "Men's"} ${formatMeta.full}`;
+
   return (
     <section className="portal-section">
       <div className="portal-section-head">
         <div>
-          <h2 className="portal-heading">Live Series Rankings · {category === 'women' ? "Women's" : "Men's"}</h2>
-          <div className="card-sub">Calculated dynamically from live match run rates &amp; wickets in Krikbuzz Live</div>
+          <h2 className="portal-heading">Format Rankings · {category === 'women' ? "Women's" : "Men's"}</h2>
+          <div className="card-sub">Switch between T20, ODI, WTC, BBL, and SA20 tables</div>
         </div>
+        <span className="chip">{formatMeta.badge}</span>
       </div>
-      <div className="card">
-        <table className="mini-table">
-          <thead>
-            <tr><th>Rank</th><th>Team</th><th className="num">Runs</th><th className="num">Run Rate</th><th className="num">Live Rating</th></tr>
-          </thead>
-          <tbody>
-            {rows.map((r, idx) => (
-              <tr key={r.code}>
-                <td className="tabular" style={{ fontWeight: 900, color: '#f59e0b' }}>#{idx + 1}</td>
-                <td>
-                  <div className="player-cell">
-                    <CountryMap team={r.code} size={28} active={idx === 0} />
-                    <strong>{r.name}</strong>
-                  </div>
-                </td>
-                <td className="num tabular">{r.runs}</td>
-                <td className="num tabular">{r.runRate.toFixed(2)}</td>
-                <td className="num tabular" style={{ fontWeight: 900, color: '#34d399' }}>{r.rating}</td>
+
+      {/* Primary Format Switcher: T20 / ODI / WTC / BBL / SA20 */}
+      <div className="format-pills" role="tablist" aria-label="Cricket formats">
+        {FORMAT_TABS.map((f) => {
+          const lbl = category === 'women' && f.id === 'BBL' ? 'WBBL' : f.label;
+          return (
+            <button
+              key={f.id}
+              type="button"
+              role="tab"
+              aria-selected={formatId === f.id}
+              className={`format-pill ${formatId === f.id ? 'active' : ''}`}
+              onClick={() => setFormatId(f.id)}
+            >
+              <span>{lbl}</span>
+              <span className="format-pill-badge">{f.badge}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Sub-tabs: Teams / Batters / Bowlers */}
+      <div className="subtab-row" role="tablist" aria-label="Ranking categories">
+        {[
+          { id: 'teams', label: dataset.isLeague ? 'Points Table' : 'Teams' },
+          { id: 'batters', label: dataset.isLeague ? 'Top Batters' : 'Batters' },
+          { id: 'bowlers', label: dataset.isLeague ? 'Top Bowlers' : 'Bowlers' },
+        ].map((st) => (
+          <button
+            key={st.id}
+            type="button"
+            role="tab"
+            aria-selected={subTab === st.id}
+            className={`news-chip ${subTab === st.id ? 'active' : ''}`}
+            onClick={() => setSubTab(st.id)}
+          >
+            {st.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="card" style={{ marginBottom: 14 }}>
+        <div className="card-header">
+          <div>
+            <h3 className="card-title">{dataset.subtitle || displayTitle}</h3>
+            <div className="card-sub">
+              {dataset.isWTC
+                ? 'World Test Championship Cycle Standings (PCT%)'
+                : dataset.isLeague
+                ? 'Reference season table (illustrative snapshot)'
+                : 'Reference international ranking snapshot (illustrative)'}
+            </div>
+          </div>
+          <span className="chip tabular">{formatMeta.label}</span>
+        </div>
+
+        {subTab === 'teams' && (
+          <table className="mini-table" aria-label={`${displayTitle} team rankings`}>
+            <thead>
+              <tr>
+                <th>Pos</th>
+                <th>Team</th>
+                <th className="num">M</th>
+                <th className="num">{dataset.isWTC || dataset.isLeague ? 'Record' : 'Points'}</th>
+                {dataset.isWTC && <th className="num">PCT%</th>}
+                {dataset.isLeague && <th className="num">NRR</th>}
+                <th className="num">{dataset.isLeague ? 'Pts' : dataset.isWTC ? 'Score' : 'Rating'}</th>
+                <th className="num">Chg</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {dataset.teams.map((t) => (
+                <tr key={t.code} className={t.rank === 1 ? 'rank-row-top' : ''}>
+                  <td className="tabular">
+                    <span className={`rank-badge ${t.rank <= 3 ? `medal-${t.rank}` : ''}`}>
+                      {t.rank}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="player-cell">
+                      <CountryMap team={t.code} size={28} active={t.rank === 1} />
+                      <strong>{t.name}</strong>
+                    </div>
+                  </td>
+                  <td className="num tabular">{t.matches}</td>
+                  <td className="num tabular">{dataset.isWTC || dataset.isLeague ? t.record : t.points}</td>
+                  {dataset.isWTC && <td className="num tabular" style={{ fontWeight: 700, color: '#7dd3fc' }}>{t.pct}</td>}
+                  {dataset.isLeague && <td className="num tabular">{t.nrr}</td>}
+                  <td className="num tabular" style={{ fontWeight: 900, color: '#34d399' }}>{t.rating}</td>
+                  <td className="num"><RankDelta delta={t.delta} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+
+        {(subTab === 'batters' || subTab === 'bowlers') && (
+          <table className="mini-table" aria-label={`${displayTitle} ${subTab} rankings`}>
+            <thead>
+              <tr>
+                <th>Pos</th>
+                <th>Player</th>
+                <th>Team</th>
+                <th className="num">{dataset.isLeague ? (subTab === 'batters' ? 'Runs' : 'Wkts') : 'Rating'}</th>
+                <th className="num">Chg</th>
+              </tr>
+            </thead>
+            <tbody>
+              {dataset[subTab].map((p) => (
+                <tr key={`${p.name}-${p.team}`} className={p.rank === 1 ? 'rank-row-top' : ''}>
+                  <td className="tabular">
+                    <span className={`rank-badge ${p.rank <= 3 ? `medal-${p.rank}` : ''}`}>
+                      {p.rank}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="player-cell">
+                      <PlayerAvatar
+                        name={p.name}
+                        team={p.team}
+                        role={subTab === 'batters' ? 'batter' : 'bowler'}
+                        gender={category}
+                        size={32}
+                        active={p.rank === 1}
+                      />
+                      <strong>{p.name}</strong>
+                    </div>
+                  </td>
+                  <td>
+                    <div className="player-cell">
+                      <CountryMap team={p.team} size={22} />
+                      <span className="card-sub" style={{ fontWeight: 700 }}>{p.team}</span>
+                    </div>
+                  </td>
+                  <td className="num tabular" style={{ fontWeight: 900, color: '#34d399' }}>{p.rating}</td>
+                  <td className="num"><RankDelta delta={p.delta} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
+
+      {/* Live Computed Feed Ratings (separate from reference snapshots) */}
+      {liveRows.length > 0 && (
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h3 className="card-title">Live Krikbuzz Match Feed Ratings ({category === 'women' ? "Women's" : "Men's"})</h3>
+              <div className="card-sub">Calculated live right now from active simulator balls in SQLite</div>
+            </div>
+            <span className="crex-live-tag"><span className="crex-live-dot" />Live</span>
+          </div>
+          <table className="mini-table">
+            <thead>
+              <tr><th>Rank</th><th>Team</th><th className="num">Runs</th><th className="num">RR</th><th className="num">Live Rating</th></tr>
+            </thead>
+            <tbody>
+              {liveRows.map((r, idx) => (
+                <tr key={r.code}>
+                  <td className="tabular" style={{ fontWeight: 900, color: '#f59e0b' }}>#{idx + 1}</td>
+                  <td>
+                    <div className="player-cell">
+                      <CountryMap team={r.code} size={26} active={idx === 0} />
+                      <strong>{r.name}</strong>
+                    </div>
+                  </td>
+                  <td className="num tabular">{r.runs}</td>
+                  <td className="num tabular">{r.runRate.toFixed(2)}</td>
+                  <td className="num tabular" style={{ fontWeight: 900, color: '#34d399' }}>{r.rating}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }

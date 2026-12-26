@@ -22,7 +22,7 @@ export default function BallFeed({ balls, currentCycle }) {
         </div>
       ) : (
         <div className="feed-list" role="log" aria-label="Ball-by-ball feed" aria-live="polite">
-          {visible.map((ball) => {
+          {visible.map((ball, idx) => {
             const label = ball.isWicket
               ? 'W'
               : ball.extraType === 'wide'
@@ -34,17 +34,18 @@ export default function BallFeed({ balls, currentCycle }) {
               : String(ball.runs ?? 0);
 
             const isBoundary = !ball.isWicket && (ball.runs === 4 || ball.runs === 6);
+            const isNewest = idx === 0;
             return (
               <article
                 key={ball.seq}
-                className={`feed-item ${ball.isWicket ? 'wicket' : isBoundary ? 'boundary' : ''}`}
+                className={`feed-item ${ball.isWicket ? 'wicket' : isBoundary ? (ball.runs === 6 ? 'six-row' : 'boundary') : ''} ${isNewest ? 'feed-newest' : ''}`}
               >
                 <div className="feed-over tabular">
                   {ball.over - 1}.{ball.ballInOver}
                   <span className="feed-seq">#{ball.seq}</span>
                 </div>
 
-                <span className={`ball-dot tabular ${getBallClass(ball)}`} aria-label={`Outcome ${label}`}>
+                <span className={`ball-dot tabular ${getBallClass(ball)} ${isNewest ? 'ball-latest' : ''}`} aria-label={`Outcome ${label}`}>
                   {label}
                 </span>
 
@@ -58,7 +59,7 @@ export default function BallFeed({ balls, currentCycle }) {
                       </span>
                     )}
                   </div>
-                  <div className={`feed-commentary ${ball.commentary ? '' : 'pending'}`}>
+                  <div className={`feed-commentary ${ball.commentary ? 'comm-reveal' : 'pending'}`}>
                     {ball.commentary || 'Generating AI commentary…'}
                     {ball.commentary && (
                       <span className="ai-tag" title={`Commentary source: ${ball.commentarySource || 'ai'}`}>

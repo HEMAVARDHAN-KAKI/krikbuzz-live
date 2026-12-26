@@ -10,6 +10,7 @@ import InningsSummary from './components/InningsSummary.jsx';
 import AuthModal from './components/AuthModal.jsx';
 import AdminBar from './components/AdminBar.jsx';
 import ToastStack from './components/ToastStack.jsx';
+import OverMomentumChart from './components/OverMomentumChart.jsx';
 
 const TABS = [
   { id: 'feed', label: 'Ball Feed', icon: '⚡' },
@@ -276,6 +277,8 @@ export default function App() {
 
         <div className="layout-grid">
           <div
+            key={activeTab}
+            className="tab-panel-anim"
             role="tabpanel"
             id={`panel-${activeTab}`}
             aria-labelledby={`tab-${activeTab}`}
@@ -311,8 +314,9 @@ export default function App() {
             )}
           </div>
 
-          {/* Persistent Desktop Side Rail: Mini Scorecard + Quick Leaderboard */}
+          {/* Persistent Desktop Side Rail: Momentum Chart + Mini Scorecard + Quick Leaderboard */}
           <aside style={{ display: 'flex', flexDirection: 'column', gap: 14 }} aria-label="Live match snapshot">
+            {activeInn && <OverMomentumChart innings={activeInn} />}
             <div className="card">
               <div className="card-header">
                 <h2 className="card-title">Current Innings</h2>

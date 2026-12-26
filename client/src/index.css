@@ -1006,3 +1006,565 @@ button, input, select, textarea {
   font-size: 11.5px;
   color: var(--text-dim);
 }
+
+/* =====================================================================
+   CREX-Inspired Live Match Animations & Motion System
+   ===================================================================== */
+
+/* Shimmering live border bar on Scoreboard Hero */
+.score-hero.is-live::before {
+  background: linear-gradient(90deg, var(--live), var(--accent), var(--gold), var(--six), var(--live));
+  background-size: 260% 100%;
+  animation: shimmerBorder 4.5s linear infinite;
+}
+@keyframes shimmerBorder {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 260% 50%; }
+}
+
+/* Scoreboard hero event border flash */
+.score-hero.flash-six {
+  animation: heroSixGlow 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.score-hero.flash-four {
+  animation: heroFourGlow 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.score-hero.flash-wicket {
+  animation: crexWicketShake 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97), heroWicketGlow 1.1s ease-out;
+}
+.score-hero.flash-extra {
+  animation: heroExtraGlow 0.8s ease-out;
+}
+
+@keyframes heroSixGlow {
+  0% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.7), var(--shadow); border-color: rgba(232, 121, 249, 0.9); }
+  50% { box-shadow: 0 0 38px 6px rgba(168, 85, 247, 0.4), var(--shadow); border-color: rgba(253, 224, 71, 0.8); }
+  100% { box-shadow: var(--shadow); border-color: var(--border); }
+}
+@keyframes heroFourGlow {
+  0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7), var(--shadow); border-color: rgba(56, 189, 248, 0.95); }
+  50% { box-shadow: 0 0 30px 4px rgba(56, 189, 248, 0.35), var(--shadow); border-color: rgba(125, 211, 252, 0.9); }
+  100% { box-shadow: var(--shadow); border-color: var(--border); }
+}
+@keyframes heroWicketGlow {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.85), var(--shadow); border-color: rgba(239, 68, 68, 1); }
+  50% { box-shadow: 0 0 42px 8px rgba(239, 68, 68, 0.45), var(--shadow); border-color: rgba(248, 113, 113, 0.95); }
+  100% { box-shadow: var(--shadow); border-color: var(--border); }
+}
+@keyframes heroExtraGlow {
+  0% { border-color: rgba(249, 115, 22, 0.85); box-shadow: 0 0 22px 2px rgba(249, 115, 22, 0.3), var(--shadow); }
+  100% { border-color: var(--border); box-shadow: var(--shadow); }
+}
+@keyframes crexWicketShake {
+  0%, 100% { transform: translateX(0); }
+  14% { transform: translateX(-6px) rotate(-0.3deg); }
+  28% { transform: translateX(6px) rotate(0.3deg); }
+  42% { transform: translateX(-4px); }
+  56% { transform: translateX(4px); }
+  70% { transform: translateX(-2px); }
+  84% { transform: translateX(2px); }
+}
+
+/* Odometer rolling digit counter */
+.score-runs-wrap {
+  display: inline-flex;
+  align-items: baseline;
+}
+.score-slash {
+  opacity: 0.6;
+  margin: 0 2px;
+}
+.odometer {
+  display: inline-flex;
+  align-items: baseline;
+  transition: color 0.3s ease;
+}
+.odometer.odo-flash {
+  animation: odoFlash 0.6s ease-out;
+}
+@keyframes odoFlash {
+  0% { color: #fde047; text-shadow: 0 0 18px rgba(253, 224, 71, 0.55); transform: scale(1.04); }
+  100% { color: var(--text); text-shadow: none; transform: scale(1); }
+}
+.odo-slot {
+  display: inline-block;
+  height: 1.05em;
+  overflow: hidden;
+  vertical-align: baseline;
+  line-height: 1.05em;
+}
+.odo-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.odo-digit {
+  height: 1.05em;
+  line-height: 1.05em;
+  display: block;
+  text-align: center;
+}
+.odo-char {
+  display: inline-block;
+}
+
+/* CREX central animated live ball status flip badge */
+.crex-status-cube {
+  min-width: 96px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.45);
+  animation: crexCubeFlip 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center;
+}
+@keyframes crexCubeFlip {
+  0% { transform: perspective(400px) rotateX(-75deg) scale(0.86); opacity: 0.2; }
+  65% { transform: perspective(400px) rotateX(10deg) scale(1.05); opacity: 1; }
+  100% { transform: perspective(400px) rotateX(0deg) scale(1); opacity: 1; }
+}
+.crex-status-label {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+.crex-status-over {
+  font-size: 10.5px;
+  font-weight: 700;
+  opacity: 0.78;
+  margin-top: 2px;
+}
+.crex-status-cube.tone-six {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(245, 158, 11, 0.28));
+  border-color: rgba(232, 121, 249, 0.75);
+  color: #f5d0fe;
+}
+.crex-status-cube.tone-four {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.35), rgba(56, 189, 248, 0.22));
+  border-color: rgba(56, 189, 248, 0.75);
+  color: #bae6fd;
+}
+.crex-status-cube.tone-wicket {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.45), rgba(127, 29, 29, 0.5));
+  border-color: rgba(248, 113, 113, 0.9);
+  color: #fecaca;
+}
+.crex-status-cube.tone-extra {
+  background: rgba(249, 115, 22, 0.24);
+  border-color: rgba(251, 146, 60, 0.7);
+  color: #fed7aa;
+}
+.crex-status-cube.tone-run {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #a7f3d0;
+}
+.crex-status-cube.tone-dot {
+  background: rgba(100, 116, 139, 0.18);
+  color: var(--text-muted);
+}
+
+/* Full-impact CREX Event Overlay (SIX / FOUR / WICKET / EXTRAS) */
+.crex-event-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
+  pointer-events: none;
+  overflow: hidden;
+  backdrop-filter: blur(4px);
+  animation: crexOverlayLife 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.crex-event-overlay.crex-six {
+  background: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.62) 0%, rgba(15, 23, 42, 0.88) 76%);
+}
+.crex-event-overlay.crex-four {
+  background: linear-gradient(125deg, rgba(14, 165, 233, 0.56) 0%, rgba(7, 13, 24, 0.88) 75%);
+  animation-duration: 1.8s;
+}
+.crex-event-overlay.crex-wicket {
+  background: radial-gradient(circle at 50% 50%, rgba(220, 38, 38, 0.7) 0%, rgba(15, 6, 10, 0.92) 78%);
+  animation-duration: 2s;
+}
+.crex-event-overlay.crex-extra {
+  background: radial-gradient(circle at 50% 50%, rgba(249, 115, 22, 0.48) 0%, rgba(15, 23, 42, 0.82) 75%);
+  animation-duration: 1.4s;
+}
+
+@keyframes crexOverlayLife {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.crex-event-content {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  padding: 12px 24px;
+  animation: crexHeadlinePop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes crexHeadlinePop {
+  0% { transform: scale(0.35) translateY(16px); opacity: 0; }
+  55% { transform: scale(1.12) translateY(-4px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+.crex-event-headline {
+  font-size: clamp(38px, 9vw, 62px);
+  font-weight: 950;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.55);
+}
+.crex-six .crex-event-headline {
+  background: linear-gradient(180deg, #fff 0%, #fde047 55%, #e879f9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.crex-four .crex-event-headline {
+  background: linear-gradient(180deg, #fff 0%, #7dd3fc 55%, #0ea5e9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.crex-wicket .crex-event-headline {
+  color: #fee2e2;
+  text-shadow: 0 0 28px rgba(239, 68, 68, 0.9), 0 6px 20px rgba(0, 0, 0, 0.7);
+}
+.crex-extra .crex-event-headline {
+  color: #fed7aa;
+}
+.crex-event-sub {
+  margin-top: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+
+/* SIX flying ball arc & particle burst */
+.crex-ball-arc {
+  position: absolute;
+  width: min(320px, 88%);
+  height: 100px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -58%);
+  opacity: 0.92;
+  z-index: 2;
+}
+.crex-arc-path {
+  stroke-dasharray: 360;
+  stroke-dashoffset: 360;
+  animation: drawArc 0.85s ease-out forwards;
+}
+@keyframes drawArc {
+  to { stroke-dashoffset: 0; }
+}
+
+.crex-particles {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+}
+.crex-particles span {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  animation: particleBurst 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) forwards;
+  opacity: 0;
+}
+@keyframes particleBurst {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 1; }
+  75% { opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(1.1); opacity: 0; }
+}
+
+/* FOUR diagonal speed lines sweep */
+.crex-speed-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.crex-speed-lines span {
+  position: absolute;
+  left: -40%;
+  height: 4px;
+  width: 45%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, #7dd3fc, #fff);
+  opacity: 0.85;
+  animation: crexSpeedSweep 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.crex-speed-lines span:nth-child(1) { top: 22%; animation-delay: 0s; }
+.crex-speed-lines span:nth-child(2) { top: 44%; animation-delay: 0.06s; width: 60%; }
+.crex-speed-lines span:nth-child(3) { top: 66%; animation-delay: 0.1s; }
+.crex-speed-lines span:nth-child(4) { top: 82%; animation-delay: 0.04s; width: 52%; }
+@keyframes crexSpeedSweep {
+  0% { transform: translateX(0) skewX(-24deg); opacity: 0; }
+  30% { opacity: 0.9; }
+  100% { transform: translateX(340%) skewX(-24deg); opacity: 0; }
+}
+
+/* WICKET shattering stumps graphic */
+.crex-stumps {
+  position: absolute;
+  right: 12%;
+  bottom: 18%;
+  width: 68px;
+  height: 82px;
+  z-index: 2;
+  opacity: 0.85;
+}
+.crex-stumps .stump {
+  position: absolute;
+  bottom: 0;
+  width: 8px;
+  height: 66px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fef3c7, #f59e0b);
+  transform-origin: bottom center;
+}
+.crex-stumps .s1 { left: 10px; animation: stumpLeft 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.crex-stumps .s2 { left: 30px; animation: stumpMid 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.crex-stumps .s3 { left: 50px; animation: stumpRight 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.crex-stumps .bail {
+  position: absolute;
+  top: 10px;
+  width: 22px;
+  height: 5px;
+  border-radius: 99px;
+  background: #fde047;
+}
+.crex-stumps .b1 { left: 10px; animation: bailFlyL 0.7s ease-out forwards; }
+.crex-stumps .b2 { left: 34px; animation: bailFlyR 0.7s ease-out forwards; }
+@keyframes stumpLeft { to { transform: rotate(-16deg); } }
+@keyframes stumpMid { to { transform: translateY(-4px) rotate(8deg); } }
+@keyframes stumpRight { to { transform: rotate(22deg); } }
+@keyframes bailFlyL { to { transform: translate(-28px, -38px) rotate(-140deg); opacity: 0.3; } }
+@keyframes bailFlyR { to { transform: translate(32px, -44px) rotate(165deg); opacity: 0.3; } }
+
+/* Win Probability / Momentum Bar */
+.win-prob-wrap {
+  margin-top: 12px;
+}
+.win-prob-labels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+.win-team-a { color: #7dd3fc; }
+.win-team-b { color: #fca5a5; }
+.win-mid {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  font-weight: 700;
+}
+.win-prob-track {
+  position: relative;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: linear-gradient(90deg, #ef4444, #f97316);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.win-prob-fill-a {
+  height: 100%;
+  background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  border-right: 2px solid #fff;
+}
+.win-prob-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: translateX(-100%);
+  animation: winBarSheen 3.2s ease-in-out infinite;
+}
+@keyframes winBarSheen {
+  0% { transform: translateX(-100%); }
+  60%, 100% { transform: translateX(100%); }
+}
+
+/* Ball ticker pop-in + expanding ripple on latest delivery */
+.ball-dot.ball-latest {
+  position: relative;
+  animation: ballPopIn 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ball-dot.ball-latest::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  animation: ballRipple 1.1s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes ballPopIn {
+  0% { transform: scale(0.25) translateX(18px); opacity: 0; }
+  65% { transform: scale(1.22) translateX(0); opacity: 1; }
+  100% { transform: scale(1) translateX(0); opacity: 1; }
+}
+@keyframes ballRipple {
+  0% { transform: scale(1); opacity: 0.75; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+/* 6-slot legal over progress bar */
+.over-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.over-slots {
+  display: flex;
+  gap: 4px;
+}
+.over-slot {
+  width: 14px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  transition: background 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.over-slot.filled {
+  background: linear-gradient(90deg, var(--live), var(--accent));
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.55);
+  transform: scaleY(1.2);
+}
+
+/* Commentary reveal & feed highlight */
+.comm-reveal {
+  animation: commFadeIn 0.38s ease-out;
+}
+@keyframes commFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.feed-item.six-row {
+  border-color: rgba(168, 85, 247, 0.5);
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.14), var(--surface-2));
+}
+.feed-item.feed-newest {
+  animation: newestSlide 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+}
+@keyframes newestSlide {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Smooth tab panel switch */
+.tab-panel-anim {
+  animation: tabPanelEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes tabPanelEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Manhattan Over Momentum Bar Chart */
+.manhattan-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 122px;
+  padding-top: 12px;
+}
+.manhattan-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  min-width: 30px;
+}
+.manhattan-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 28px;
+}
+.manhattan-wickets {
+  display: flex;
+  gap: 2px;
+}
+.w-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wicket);
+  box-shadow: 0 0 6px rgba(239, 68, 68, 0.8);
+}
+.manhattan-val {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text);
+}
+.manhattan-track {
+  flex: 1;
+  width: 100%;
+  max-width: 34px;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(148, 163, 184, 0.08);
+  border-radius: 6px 6px 2px 2px;
+  overflow: hidden;
+}
+.manhattan-bar {
+  width: 100%;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+  transition: height 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: barGrow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: bottom;
+}
+.manhattan-bar.bar-big {
+  background: linear-gradient(180deg, #e879f9, #9333ea);
+}
+.manhattan-bar.bar-wicket {
+  background: linear-gradient(180deg, #fb7185, #dc2626);
+}
+@keyframes barGrow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.manhattan-label {
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-top: 4px;
+  font-weight: 700;
+}
+
+/* Respect accessibility reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .crex-event-overlay {
+    display: none;
+  }
+}

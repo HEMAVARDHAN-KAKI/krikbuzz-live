@@ -352,8 +352,10 @@ button, input, select, textarea {
   gap: 8px;
 }
 .team-badge {
-  width: 30px;
+  min-width: 30px;
   height: 30px;
+  padding: 0 7px;
+  white-space: nowrap;
   border-radius: 8px;
   background: var(--surface-3);
   border: 1px solid var(--border-strong);

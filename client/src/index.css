@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --bg: #070d18;
   --bg-grad: radial-gradient(circle at 20% 0%, #10233d 0%, #070d18 48%, #050911 100%);
   --surface: #0e1829;
@@ -1857,13 +1857,164 @@ button, input, select, textarea {
 .country-map-wrap:hover {
   transform: scale(1.1);
 }
+/* CREX Circular Flags + Top Matches Cards */
+.crex-flag-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+.crex-flag-wrap:hover {
+  transform: scale(1.1);
+}
+.crex-flag-svg {
+  display: block;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.crex-flag-wrap.is-active .crex-flag-svg {
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.28), 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.crex-matches-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  width: 100%;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.crex-matches-row::-webkit-scrollbar { display: none; }
+
+.crex-match-card {
+  flex: 1 1 285px;
+  min-width: 270px;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.crex-match-card:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+.crex-match-card.selected {
+  border-color: rgba(56, 189, 248, 0.65);
+  background: linear-gradient(155deg, rgba(14, 165, 233, 0.14), var(--surface));
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.45);
+}
+.crex-match-card.selected.is-women {
+  border-color: rgba(244, 114, 182, 0.72);
+  background: linear-gradient(155deg, rgba(236, 72, 153, 0.14), var(--surface));
+}
+.crex-card-top {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crex-card-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.crex-card-teams {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+}
+.crex-team-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.crex-team-code {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  min-width: 44px;
+}
+.crex-team-score {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+.crex-team-score.batting {
+  color: #38bdf8;
+}
+.crex-match-card.is-women .crex-team-score.batting {
+  color: #f472b6;
+}
+.crex-team-ov {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-left: 3px;
+}
+.crex-team-yet {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.crex-bat-icon {
+  font-size: 12px;
+  margin-left: 2px;
+}
+.crex-card-status {
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 60px;
+}
+.crex-live-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #f87171;
+}
+.crex-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: pulse 1.4s infinite;
+}
+.crex-ready-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+.crex-card-foot {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f59e0b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .country-flag-svg {
   display: block;
   border-radius: 5px;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
 }
 .country-flag-wrap.is-active .country-flag-svg {
-  box-shadow: 0 0 12px rgba(255, 255, 255, 0.25), 0 3px 10px rgba(0, 0, 0, 0.45);
 }
 .flag-wave-sheen {
   animation: flagWaveSheen 4.2s ease-in-out infinite;

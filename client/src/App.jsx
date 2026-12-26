@@ -271,27 +271,73 @@ export default function App() {
           </div>
 
           {visibleMatches.length > 0 && (
-            <div className="fixture-strip" aria-label={`${category === 'women' ? "Women's" : "Men's"} matches`}>
+            <div className="crex-matches-row" aria-label={`${category === 'women' ? "Women's" : "Men's"} live matches`}>
               {visibleMatches.map((m) => {
                 const isSelected = m.id === matchId;
+                const sc = isSelected && scorecard ? scorecard : m.scorecard;
+                const inn1 = sc?.innings?.[0];
+                const inn2 = sc?.innings?.[1];
+                const isBatA = sc?.battingTeam === m.teamA;
+                const isBatB = sc?.battingTeam === m.teamB;
+                const hasInn1 = Boolean(inn1 && (inn1.legalBalls > 0 || inn1.runs > 0));
+                const hasInn2 = Boolean(inn2 && (inn2.legalBalls > 0 || inn2.runs > 0));
+                const footerText =
+                  sc?.resultText ||
+                  (sc?.target !== null && sc?.status !== 'completed'
+                    ? `${sc.battingTeam} need ${sc.runsRemaining} off ${sc.ballsRemaining}`
+                    : `${m.teamA} live · ${m.format}`);
+
                 return (
                   <button
                     key={m.id}
                     type="button"
-                    className={`fixture-card ${isSelected ? 'selected' : ''} ${category === 'women' ? 'is-women' : ''}`}
+                    className={`crex-match-card ${isSelected ? 'selected' : ''} ${category === 'women' ? 'is-women' : ''}`}
                     onClick={() => handleMatchSelect(m.id)}
                   >
-                    <CountryMap team={m.teamA} size={26} live={m.isDemo} active={isSelected} />
-                    <span className="fixture-meta">
-                      <span className="fixture-teams">
-                        {m.teamA} vs {m.teamB}
-                      </span>
-                      <span className="fixture-sub">
-                        {m.isDemo && <span className="fixture-live-dot" aria-hidden="true" />}
-                        {m.format}
-                      </span>
-                    </span>
-                    <CountryMap team={m.teamB} size={26} live={m.isDemo} active={isSelected} />
+                    <div className="crex-card-top">
+                      <span>{m.format}, {m.venue}</span>
+                    </div>
+                    <div className="crex-card-body">
+                      <div className="crex-card-teams">
+                        <div className="crex-team-row">
+                          <CountryMap team={m.teamA} size={24} live={m.isDemo} active={isSelected && isBatA} />
+                          <span className="crex-team-code">{m.teamA}</span>
+                          {hasInn1 ? (
+                            <span className={`crex-team-score tabular ${isBatA ? 'batting' : ''}`}>
+                              {inn1.runs}-{inn1.wickets}
+                              <span className="crex-team-ov"> {inn1.overs}</span>
+                            </span>
+                          ) : (
+                            <span className="crex-team-yet">Yet to bat</span>
+                          )}
+                          {isBatA && <span className="crex-bat-icon" aria-hidden="true">🏏</span>}
+                        </div>
+                        <div className="crex-team-row">
+                          <CountryMap team={m.teamB} size={24} live={m.isDemo} active={isSelected && isBatB} />
+                          <span className="crex-team-code">{m.teamB}</span>
+                          {hasInn2 ? (
+                            <span className={`crex-team-score tabular ${isBatB ? 'batting' : ''}`}>
+                              {inn2.runs}-{inn2.wickets}
+                              <span className="crex-team-ov"> {inn2.overs}</span>
+                            </span>
+                          ) : (
+                            <span className="crex-team-yet">Yet to bat</span>
+                          )}
+                          {isBatB && <span className="crex-bat-icon" aria-hidden="true">🏏</span>}
+                        </div>
+                      </div>
+                      <div className="crex-card-status">
+                        {m.isDemo ? (
+                          <span className="crex-live-tag">
+                            <span className="crex-live-dot" aria-hidden="true" />
+                            Live
+                          </span>
+                        ) : (
+                          <span className="crex-ready-tag">Ready</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="crex-card-foot">{footerText}</div>
                   </button>
                 );
               })}

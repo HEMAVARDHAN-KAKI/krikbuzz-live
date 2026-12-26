@@ -323,7 +323,7 @@ function answerDeterministically(question, facts) {
       return { answer: 'No batter has recorded a run yet.', grounded: true, refused: false, sources: ['batters'] };
     }
     return {
-      answer: `The top scorer so far is ${top.name} (${top.team}) with ${top.runs} runs off ${top.balls} ball${top.balls === 1 ? '' : 's'} (${top.fours} fours, ${top.sixes} sixes, SR ${top.strikeRate}).`,
+      answer: `The top scorer so far is ${top.name} (${top.team}) with ${top.runs} run${top.runs === 1 ? '' : 's'} off ${top.balls} ball${top.balls === 1 ? '' : 's'} (${top.fours} four${top.fours === 1 ? '' : 's'}, ${top.sixes} six${top.sixes === 1 ? '' : 'es'}, SR ${top.strikeRate}).`,
       grounded: true,
       refused: false,
       sources: [`innings:${top.innings}`, `batter:${top.name}`],
@@ -426,7 +426,7 @@ function answerDeterministically(question, facts) {
   if (matchedBatter && (!matchedBowler || /(bat|score|run|strike|four|six)/.test(q))) {
     const status = matchedBatter.out ? `out (${matchedBatter.dismissal})` : 'not out';
     return {
-      answer: `${matchedBatter.name} (${matchedBatter.team}, Innings ${matchedBatter.innings}): ${matchedBatter.runs} runs off ${matchedBatter.balls} balls (${matchedBatter.fours} fours, ${matchedBatter.sixes} sixes, SR ${matchedBatter.strikeRate}), ${status}.`,
+      answer: `${matchedBatter.name} (${matchedBatter.team}, Innings ${matchedBatter.innings}): ${matchedBatter.runs} run${matchedBatter.runs === 1 ? '' : 's'} off ${matchedBatter.balls} ball${matchedBatter.balls === 1 ? '' : 's'} (${matchedBatter.fours} four${matchedBatter.fours === 1 ? '' : 's'}, ${matchedBatter.sixes} six${matchedBatter.sixes === 1 ? '' : 'es'}, SR ${matchedBatter.strikeRate}), ${status}.`,
       grounded: true,
       refused: false,
       sources: [`batter:${matchedBatter.name}`],

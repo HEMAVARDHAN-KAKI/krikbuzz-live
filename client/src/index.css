@@ -955,15 +955,17 @@ button, input, select, textarea {
 /* Toasts */
 .toast-stack {
   position: fixed;
+  top: 14px;
   right: 14px;
-  bottom: 14px;
   display: flex;
   flex-direction: column;
   gap: 8px;
   z-index: 950;
   max-width: min(360px, calc(100vw - 28px));
+  pointer-events: none;
 }
 .toast {
+  pointer-events: auto;
   padding: 11px 14px;
   border-radius: 12px;
   background: var(--surface-2);

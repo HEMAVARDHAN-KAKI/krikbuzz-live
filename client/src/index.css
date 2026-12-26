@@ -1857,6 +1857,23 @@ button, input, select, textarea {
 .country-map-wrap:hover {
   transform: scale(1.1);
 }
+.country-flag-svg {
+  display: block;
+  border-radius: 5px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+}
+.country-flag-wrap.is-active .country-flag-svg {
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.25), 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+.flag-wave-sheen {
+  animation: flagWaveSheen 4.2s ease-in-out infinite;
+  transform: skewX(-18deg);
+}
+@keyframes flagWaveSheen {
+  0% { transform: translateX(-10px) skewX(-18deg); opacity: 0; }
+  35% { opacity: 0.7; }
+  70%, 100% { transform: translateX(92px) skewX(-18deg); opacity: 0; }
+}
 .country-map-svg {
   display: block;
 }

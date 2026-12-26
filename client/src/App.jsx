@@ -42,6 +42,20 @@ const TABS = [
   { id: 'summary', label: 'Scorecard', icon: '📊' },
 ];
 
+const NOTIF_PREF_KEY = 'krikbuzz_notif_enabled';
+
+function readNotifPref() {
+  try {
+    return (
+      localStorage.getItem(NOTIF_PREF_KEY) === 'true' &&
+      typeof Notification !== 'undefined' &&
+      Notification.permission === 'granted'
+    );
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
   const [matches, setMatches] = useState([]);
   const [navSection, setNavSection] = useState('home'); // home | series | teams | fixtures | stats | rankings | news
@@ -54,9 +68,7 @@ export default function App() {
   const [authState, setAuthState] = useState(() => getStoredAuth());
   const [showAuth, setShowAuth] = useState(false);
   const [toasts, setToasts] = useState([]);
-  const [notifEnabled, setNotifEnabled] = useState(
-    typeof Notification !== 'undefined' && Notification.permission === 'granted'
-  );
+  const [notifEnabled, setNotifEnabled] = useState(() => readNotifPref());
   const [bootError, setBootError] = useState(null);
   const toastCounter = useRef(0);
 
@@ -71,7 +83,18 @@ export default function App() {
   const handleWicketAlert = useCallback(
     (alert) => {
       pushToast(alert.body, 'wicket', alert.title || 'WICKET!');
-      if (notifEnabled && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      let enabledNow = false;
+      try {
+        enabledNow = localStorage.getItem(NOTIF_PREF_KEY) === 'true';
+      } catch {
+        enabledNow = false;
+      }
+      if (
+        enabledNow &&
+        notifEnabled &&
+        typeof Notification !== 'undefined' &&
+        Notification.permission === 'granted'
+      ) {
         try {
           new Notification(alert.title || 'Krikbuzz Live Wicket!', {
             body: alert.body,
@@ -85,6 +108,17 @@ export default function App() {
     },
     [notifEnabled, pushToast]
   );
+
+  // Sync mute/unmute preference immediately across all open browser tabs
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === NOTIF_PREF_KEY) {
+        setNotifEnabled(readNotifPref());
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const {
     status,
@@ -142,16 +176,32 @@ export default function App() {
       return;
     }
     if (notifEnabled) {
+      try {
+        localStorage.setItem(NOTIF_PREF_KEY, 'false');
+      } catch {
+        // ignore storage errors
+      }
       setNotifEnabled(false);
-      pushToast('Browser wicket alerts muted (in-app alerts remain on).');
+      pushToast('Desktop notifications turned OFF across all tabs (in-app alerts remain on).');
       return;
     }
     const perm = await Notification.requestPermission();
     if (perm === 'granted') {
+      try {
+        localStorage.setItem(NOTIF_PREF_KEY, 'true');
+      } catch {
+        // ignore storage errors
+      }
       setNotifEnabled(true);
       pushToast('Wicket push alerts enabled!', 'info', 'Alerts On');
       api.savePushSub(matchId, { endpoint: `browser-notif://${Date.now()}`, keys: {} }, authState.token).catch(() => {});
     } else {
+      try {
+        localStorage.setItem(NOTIF_PREF_KEY, 'false');
+      } catch {
+        // ignore storage errors
+      }
+      setNotifEnabled(false);
       pushToast('Notification permission denied by browser.', 'error');
     }
   }

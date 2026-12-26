@@ -13,6 +13,26 @@ import ToastStack from './components/ToastStack.jsx';
 import OverMomentumChart from './components/OverMomentumChart.jsx';
 import PlayerAvatar from './components/PlayerAvatar.jsx';
 import CountryMap from './components/CountryMap.jsx';
+import {
+  FeaturedNewsSection,
+  SeriesView,
+  TeamsView,
+  FixturesView,
+  StatsCornerView,
+  RankingsView,
+  UPCOMING_FIXTURES,
+  formatCountdown,
+} from './components/PortalViews.jsx';
+
+const NAV_ITEMS = [
+  { id: 'home', label: 'Home' },
+  { id: 'series', label: 'Series' },
+  { id: 'teams', label: 'Teams' },
+  { id: 'fixtures', label: 'Fixtures' },
+  { id: 'stats', label: 'Stats Corner' },
+  { id: 'rankings', label: 'Rankings' },
+  { id: 'news', label: 'News' },
+];
 
 const TABS = [
   { id: 'feed', label: 'Ball Feed', icon: '⚡' },
@@ -24,9 +44,13 @@ const TABS = [
 
 export default function App() {
   const [matches, setMatches] = useState([]);
+  const [navSection, setNavSection] = useState('home'); // home | series | teams | fixtures | stats | rankings | news
   const [category, setCategory] = useState('men'); // 'men' | 'women'
   const [matchId, setMatchId] = useState('demo');
   const [activeTab, setActiveTab] = useState('feed');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [tickSeconds, setTickSeconds] = useState(0);
   const [authState, setAuthState] = useState(() => getStoredAuth());
   const [showAuth, setShowAuth] = useState(false);
   const [toasts, setToasts] = useState([]);
@@ -75,15 +99,25 @@ export default function App() {
   } = useMatchSocket(matchId, { onWicketAlert: handleWicketAlert });
 
   useEffect(() => {
-    api
-      .listMatches()
-      .then((res) => {
-        setMatches(res.matches || []);
-        setBootError(null);
-      })
-      .catch((err) => {
-        if (navigator.onLine) setBootError(err.message);
-      });
+    const fetchMatches = () => {
+      api
+        .listMatches()
+        .then((res) => {
+          setMatches(res.matches || []);
+          setBootError(null);
+        })
+        .catch((err) => {
+          if (navigator.onLine) setBootError(err.message);
+        });
+    };
+    fetchMatches();
+    const id = setInterval(fetchMatches, 8000);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const t = setInterval(() => setTickSeconds((s) => s + 1), 1000);
+    return () => clearInterval(t);
   }, []);
 
   // Verify stored token on startup
@@ -169,11 +203,31 @@ export default function App() {
 
   function handleMatchSelect(id) {
     setMatchId(id);
+    setNavSection('home');
+    setSearchOpen(false);
     const found = matches.find((m) => m.id === id);
     if (found?.category && found.category !== category) {
       setCategory(found.category);
     }
   }
+
+  const upcomingForCategory = UPCOMING_FIXTURES.filter((u) => u.category === category);
+  const searchResults = (() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return matches;
+    return matches.filter(
+      (m) =>
+        m.title.toLowerCase().includes(q) ||
+        m.teamA.toLowerCase().includes(q) ||
+        m.teamB.toLowerCase().includes(q) ||
+        m.teamAName.toLowerCase().includes(q) ||
+        m.teamBName.toLowerCase().includes(q) ||
+        m.venue.toLowerCase().includes(q) ||
+        (m.scorecard?.innings || []).some((inn) =>
+          [...(inn.batters || []), ...(inn.bowlers || [])].some((p) => p.name.toLowerCase().includes(q))
+        )
+    );
+  })();
 
   return (
     <div className={`app-shell ${category === 'women' ? 'theme-women' : 'theme-men'}`}>
@@ -192,24 +246,28 @@ export default function App() {
           </div>
         </div>
 
+        <nav className="crex-top-nav" aria-label="Primary sections">
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`crex-nav-link ${navSection === item.id ? 'active' : ''}`}
+              onClick={() => setNavSection(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+
         <div className="topbar-actions">
-          {visibleMatches.length > 0 && (
-            <>
-              <label htmlFor="match-picker" className="sr-only">Select live match</label>
-              <select
-                id="match-picker"
-                className="select-match"
-                value={matchId}
-                onChange={(e) => handleMatchSelect(e.target.value)}
-              >
-                {visibleMatches.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.title}
-                  </option>
-                ))}
-              </select>
-            </>
-          )}
+          <button
+            type="button"
+            className="crex-search-pill"
+            onClick={() => setSearchOpen((v) => !v)}
+            aria-label="Search matches, teams, and players"
+          >
+            <span aria-hidden="true">🔍</span> Search
+          </button>
 
           {latencyMs !== null && status === 'live' && (
             <span className={`chip tabular ${latencyMs < 1000 ? 'ok' : 'warn'}`} title="End-to-end delivery latency">
@@ -244,29 +302,88 @@ export default function App() {
         </div>
       </header>
 
+      {searchOpen && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search matches, teams, and players"
+          onClick={(e) => { if (e.target === e.currentTarget) setSearchOpen(false); }}
+        >
+          <div className="modal-card" style={{ maxWidth: 520 }}>
+            <div className="card-header">
+              <h2 className="card-title">Search Matches, Teams &amp; Players</h2>
+              <button type="button" className="toast-close" onClick={() => setSearchOpen(false)} aria-label="Close search">×</button>
+            </div>
+            <input
+              type="search"
+              autoFocus
+              className="text-input"
+              style={{ width: '100%', marginBottom: 12 }}
+              placeholder="Search e.g. IND-W, Mandhana, Bumrah, Mumbai…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 300, overflowY: 'auto' }}>
+              {searchResults.length === 0 ? (
+                <div className="empty-state" style={{ padding: 14 }}>No matches found for &ldquo;{searchQuery}&rdquo;.</div>
+              ) : (
+                searchResults.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className="search-result-row"
+                    onClick={() => handleMatchSelect(m.id)}
+                  >
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <CountryMap team={m.teamA} size={24} />
+                      <CountryMap team={m.teamB} size={24} />
+                      <strong>{m.title}</strong>
+                    </span>
+                    <span className={`category-pill ${m.category === 'women' ? 'cat-women' : 'cat-men'}`}>
+                      {m.category === 'women' ? "WOMEN'S" : "MEN'S"}
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       <main id="main-content">
-        {/* Men's / Women's Cricket Section Switcher + Country-Map Fixture Strip */}
-        <section className="category-bar" aria-label="Cricket category switcher">
-          <div className="category-toggle" role="tablist" aria-label="Men's or Women's cricket">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={category === 'men'}
-              className={`cat-btn ${category === 'men' ? 'active men' : ''}`}
-              onClick={() => handleCategorySwitch('men')}
-            >
-              Men&apos;s Cricket
-              <span className="cat-count tabular">{menMatches.length}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={category === 'women'}
-              className={`cat-btn ${category === 'women' ? 'active women' : ''}`}
-              onClick={() => handleCategorySwitch('women')}
-            >
-              Women&apos;s Cricket
-              <span className="cat-count tabular">{womenMatches.length}</span>
+        {/* Top Matches header bar + Men's/Women's Switcher + Cricket Schedule link */}
+        <section className="category-bar" aria-label="Top Matches and category switcher">
+          <div className="top-matches-head-row">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              <span className="top-matches-title">
+                Top Matches <span className="crex-live-inline">• Live ({matches.filter((m) => m.isDemo).length})</span>
+              </span>
+              <div className="category-toggle" role="tablist" aria-label="Men's or Women's cricket">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={category === 'men'}
+                  className={`cat-btn ${category === 'men' ? 'active men' : ''}`}
+                  onClick={() => handleCategorySwitch('men')}
+                >
+                  Men&apos;s Cricket
+                  <span className="cat-count tabular">{menMatches.length}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={category === 'women'}
+                  className={`cat-btn ${category === 'women' ? 'active women' : ''}`}
+                  onClick={() => handleCategorySwitch('women')}
+                >
+                  Women&apos;s Cricket
+                  <span className="cat-count tabular">{womenMatches.length}</span>
+                </button>
+              </div>
+            </div>
+            <button type="button" className="crex-link-btn" onClick={() => setNavSection('fixtures')}>
+              Cricket Schedule ›
             </button>
           </div>
 
@@ -341,6 +458,37 @@ export default function App() {
                   </button>
                 );
               })}
+
+              {/* Upcoming Countdown Match Cards (matches CREX carousel) */}
+              {upcomingForCategory.map((u) => (
+                <button
+                  key={u.id}
+                  type="button"
+                  className="crex-match-card crex-upcoming-card"
+                  onClick={() => setNavSection('fixtures')}
+                >
+                  <div className="crex-card-top">
+                    <span>{u.format}, {u.venue}</span>
+                  </div>
+                  <div className="crex-card-body">
+                    <div className="crex-card-teams">
+                      <div className="crex-team-row">
+                        <CountryMap team={u.teamA} size={24} />
+                        <span className="crex-team-code" style={{ minWidth: 'auto' }}>{u.teamAName}</span>
+                      </div>
+                      <div className="crex-team-row">
+                        <CountryMap team={u.teamB} size={24} />
+                        <span className="crex-team-code" style={{ minWidth: 'auto' }}>{u.teamBName}</span>
+                      </div>
+                    </div>
+                    <div className="crex-card-status" style={{ minWidth: 88, flexDirection: 'column', gap: 2 }}>
+                      <span className="crex-starting-label">Starting In</span>
+                      <span className="crex-countdown tabular">{formatCountdown(u.offsetSeconds - tickSeconds)}</span>
+                    </div>
+                  </div>
+                  <div className="crex-card-foot" style={{ color: '#94a3b8' }}>Upcoming Fixture</div>
+                </button>
+              ))}
             </div>
           )}
         </section>
@@ -357,6 +505,27 @@ export default function App() {
           </div>
         )}
 
+        {navSection === 'series' && (
+          <SeriesView matches={matches} category={category} onOpenMatch={handleMatchSelect} />
+        )}
+        {navSection === 'teams' && (
+          <TeamsView matches={matches} category={category} onOpenMatch={handleMatchSelect} />
+        )}
+        {navSection === 'fixtures' && (
+          <FixturesView matches={matches} category={category} tickSeconds={tickSeconds} onOpenMatch={handleMatchSelect} />
+        )}
+        {navSection === 'stats' && (
+          <StatsCornerView matches={matches} category={category} />
+        )}
+        {navSection === 'rankings' && (
+          <RankingsView matches={matches} category={category} />
+        )}
+        {navSection === 'news' && (
+          <FeaturedNewsSection matches={matches} onOpenMatch={handleMatchSelect} showAll />
+        )}
+
+        {navSection === 'home' && (
+          <>
         <Scoreboard
           scorecard={scorecard}
           matchInfo={currentMatchInfo}
@@ -569,6 +738,14 @@ export default function App() {
             )}
           </aside>
         </div>
+
+        <FeaturedNewsSection
+          matches={matches}
+          onOpenMatch={handleMatchSelect}
+          onViewAll={() => setNavSection('news')}
+        />
+          </>
+        )}
 
         <footer className="footer-note">
           Krikbuzz Live · Offline-ready PWA · Monotonic seq replay · Grounded AI · WebSocket fan-out

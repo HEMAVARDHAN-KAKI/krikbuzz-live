@@ -2410,6 +2410,300 @@ button, input, select, textarea {
 .rank-delta.down { color: #f87171; }
 .rank-delta.flat { color: var(--text-dim); }
 
+/* =====================================================================
+   Brand Logo, Appearance Themes (Dark / Light / Midnight) & Selected-Box Highlights
+   ===================================================================== */
+.brand-logo-svg {
+  display: block;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 12px rgba(220, 38, 38, 0.35));
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.brand:hover .brand-logo-svg {
+  transform: scale(1.06) rotate(-3deg);
+}
+.logo-live-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 1.6s infinite;
+}
+
+/* Theme Switcher Pill */
+.theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+}
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  min-height: 26px;
+}
+.theme-btn:hover {
+  color: var(--text);
+}
+.theme-btn.active {
+  background: var(--accent);
+  color: #020617;
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.4);
+}
+@media (max-width: 720px) {
+  .theme-btn-label { display: none; }
+  .theme-btn { padding: 4px 7px; }
+}
+
+/* ---------- MIDNIGHT (AMOLED Pitch Black) THEME ---------- */
+[data-theme="midnight"] {
+  --bg: #000000;
+  --bg-grad: radial-gradient(circle at 20% 0%, #071526 0%, #000000 55%, #000000 100%);
+  --surface: #0a0a0f;
+  --surface-2: #12121a;
+  --surface-3: #1b1b28;
+  --border: rgba(148, 163, 184, 0.22);
+  --border-strong: rgba(56, 189, 248, 0.38);
+  --text: #f8fafc;
+  --text-muted: #a1a1aa;
+  --text-dim: #71717a;
+}
+[data-theme="midnight"] .topbar {
+  background: rgba(8, 8, 12, 0.92);
+}
+[data-theme="midnight"] .score-hero {
+  background: linear-gradient(155deg, #0b1220 0%, #050508 100%);
+}
+
+/* ---------- LIGHT (Day Match) THEME ---------- */
+[data-theme="light"] {
+  --bg: #eef2f7;
+  --bg-grad: linear-gradient(180deg, #e2ecf8 0%, #f1f5f9 45%, #e8eef5 100%);
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --surface-3: #e2e8f0;
+  --border: rgba(15, 23, 42, 0.14);
+  --border-strong: rgba(15, 23, 42, 0.28);
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-dim: #64748b;
+  --live: #059669;
+  --live-glow: rgba(16, 185, 129, 0.16);
+  --accent: #0284c7;
+  --gold: #d97706;
+  --gold-bg: rgba(245, 158, 11, 0.16);
+  --wicket: #dc2626;
+  --wicket-bg: rgba(239, 68, 68, 0.12);
+  --four: #0284c7;
+  --four-bg: rgba(14, 165, 233, 0.14);
+  --six: #7c3aed;
+  --six-bg: rgba(124, 58, 237, 0.14);
+  --extra: #ea580c;
+  --extra-bg: rgba(249, 115, 22, 0.14);
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
+}
+[data-theme="light"] .topbar {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+[data-theme="light"] .score-hero {
+  background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
+}
+[data-theme="light"] .card {
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+[data-theme="light"] .crex-nav-link.active {
+  color: #0284c7;
+  background: rgba(2, 132, 199, 0.1);
+}
+[data-theme="light"] .theme-btn.active {
+  background: #0f172a;
+  color: #f8fafc;
+}
+[data-theme="light"] .crex-search-pill {
+  background: #f8fafc;
+  color: #0f172a;
+}
+[data-theme="light"] .last-commentary {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+[data-theme="light"] .feed-commentary {
+  color: #334155;
+}
+[data-theme="light"] .stat-pill {
+  background: #f8fafc;
+}
+[data-theme="light"] .hero-player-chip,
+[data-theme="light"] .hero-maps-faceoff {
+  background: #f8fafc;
+}
+[data-theme="light"] .live-pill {
+  color: #047857;
+}
+[data-theme="light"] .live-pill.offline {
+  color: #b45309;
+}
+[data-theme="light"] .chip.ok {
+  color: #047857;
+}
+[data-theme="light"] .chip.warn {
+  color: #b45309;
+}
+[data-theme="light"] .result-strip {
+  color: #047857;
+  background: rgba(16, 185, 129, 0.12);
+}
+[data-theme="light"] .chase-strip {
+  color: #92400e;
+  background: rgba(245, 158, 11, 0.14);
+}
+[data-theme="light"] .ball-dot.dot-4 { color: #0369a1; }
+[data-theme="light"] .ball-dot.dot-6 { color: #6d28d9; }
+[data-theme="light"] .ball-dot.dot-w { color: #b91c1c; }
+[data-theme="light"] .ball-dot.dot-extra { color: #c2410c; }
+[data-theme="light"] .crex-status-cube.tone-six { color: #5b21b6; }
+[data-theme="light"] .crex-status-cube.tone-four { color: #0369a1; }
+[data-theme="light"] .crex-status-cube.tone-wicket { color: #991b1b; }
+[data-theme="light"] .crex-status-cube.tone-extra { color: #9a3412; }
+[data-theme="light"] .crex-status-cube.tone-run { color: #065f46; }
+[data-theme="light"] .crex-event-overlay .crex-event-sub { color: #f8fafc; }
+[data-theme="light"] .format-tag { color: #0369a1; background: rgba(14, 165, 233, 0.12); }
+[data-theme="light"] .ai-tag { color: #0369a1; background: rgba(14, 165, 233, 0.12); }
+[data-theme="light"] .tab-btn[aria-selected="true"] { color: #0f172a; }
+[data-theme="light"] .format-pill.active { color: #0f172a; }
+[data-theme="light"] .format-pill-badge { color: #334155; background: rgba(15, 23, 42, 0.08); }
+[data-theme="light"] .news-card-banner {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(226, 232, 240, 0.9));
+}
+[data-theme="light"] .theme-women .news-card-banner {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.16), rgba(241, 245, 249, 0.95));
+}
+[data-theme="light"] .news-chip.active { color: #0369a1; }
+[data-theme="light"] .bucket-btn.selected { color: #92400e; }
+[data-theme="light"] .win-team-a { color: #0369a1; }
+[data-theme="light"] .win-team-b { color: #b91c1c; }
+[data-theme="light"] .crex-team-score.batting { color: #0284c7; }
+[data-theme="light"] .crex-match-card.is-women .crex-team-score.batting { color: #db2777; }
+[data-theme="light"] .crex-card-foot { color: #b45309; }
+[data-theme="light"] .crex-live-tag,
+[data-theme="light"] .crex-live-inline { color: #dc2626; }
+[data-theme="light"] .lb-pts { color: #059669; }
+[data-theme="light"] .status-note.ok { color: #065f46; }
+[data-theme="light"] .status-note.info { color: #075985; }
+[data-theme="light"] .status-note.error { color: #991b1b; }
+[data-theme="light"] .outcome-exact { color: #065f46; }
+[data-theme="light"] .outcome-close { color: #92400e; }
+[data-theme="light"] .outcome-pending { color: #075985; }
+[data-theme="light"] .summary-card ul { color: #334155; }
+[data-theme="light"] .player-notout { color: #059669; }
+[data-theme="light"] .crex-link-btn { color: #0284c7; }
+[data-theme="light"] .category-pill.cat-men { color: #0369a1; }
+[data-theme="light"] .category-pill.cat-women { color: #be185d; }
+[data-theme="light"] .odometer.odo-flash { color: #d97706; text-shadow: none; }
+
+/* ---------- BOLD, UNMISTAKABLE SELECTED-BOX HIGHLIGHTS ---------- */
+.crex-match-card.selected {
+  border: 2px solid #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28), 0 10px 26px rgba(14, 165, 233, 0.24);
+  transform: translateY(-2px);
+  position: relative;
+}
+.crex-match-card.selected::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(90deg, #38bdf8, #10b981);
+}
+.crex-match-card.selected.is-women {
+  border: 2px solid #ec4899;
+  box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.28), 0 10px 26px rgba(236, 72, 153, 0.22);
+}
+.crex-match-card.selected.is-women::before {
+  background: linear-gradient(90deg, #ec4899, #f59e0b);
+}
+
+.tab-btn[aria-selected="true"] {
+  border: 2px solid #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22), 0 6px 18px rgba(14, 165, 233, 0.2);
+  transform: translateY(-1px);
+}
+.theme-women .tab-btn[aria-selected="true"] {
+  border-color: #ec4899;
+  box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.22), 0 6px 18px rgba(236, 72, 153, 0.2);
+}
+
+.format-pill.active {
+  border: 2px solid #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.24), 0 6px 16px rgba(14, 165, 233, 0.22);
+}
+.theme-women .format-pill.active {
+  border-color: #ec4899;
+  box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.24), 0 6px 16px rgba(236, 72, 153, 0.22);
+}
+
+.news-chip.active {
+  border: 2px solid #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+}
+.theme-women .news-chip.active {
+  border-color: #ec4899;
+  box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.22);
+}
+
+.bucket-btn.selected {
+  border: 2px solid #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28), 0 6px 18px rgba(245, 158, 11, 0.2);
+  transform: translateY(-2px);
+  position: relative;
+}
+.bucket-btn.selected::after {
+  content: '✓';
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f59e0b;
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+}
+
+.cat-btn.active {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 6px 18px rgba(14, 165, 233, 0.32);
+}
+.cat-btn.active.women {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 6px 18px rgba(236, 72, 153, 0.35);
+}
+
+.crex-nav-link.active {
+  border: 1.5px solid rgba(56, 189, 248, 0.6);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
+}
+.theme-women .crex-nav-link.active {
+  border-color: rgba(236, 72, 153, 0.65);
+  box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.16);
+}
+
 /* Respect accessibility reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

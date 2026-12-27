@@ -72,6 +72,15 @@ function generatePng(size) {
         }
       }
 
+      // Diagonal electric lightning bolt highlight across ball
+      const nx = (x - cx) / r;
+      const ny = (y - cy) / r;
+      const inUpperBolt = ny >= -0.78 && ny <= 0.12 && nx >= -0.32 - (0.12 - ny) * -0.45 && nx <= 0.25 - (0.12 - ny) * -0.35;
+      const inLowerBolt = ny >= -0.02 && ny <= 0.85 && nx >= -0.18 + (ny - 0.0) * -0.05 && nx <= 0.36 - (ny - 0.0) * 0.52;
+      if (dist <= r * 1.02 && (inUpperBolt || inLowerBolt)) {
+        cr = 250; cg = 204; cb = 21;
+      }
+
       // Live green dot
       if (dDot <= dotR) {
         cr = 16; cg = 185; cb = 129;

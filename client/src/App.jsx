@@ -13,6 +13,25 @@ import ToastStack from './components/ToastStack.jsx';
 import OverMomentumChart from './components/OverMomentumChart.jsx';
 import PlayerAvatar from './components/PlayerAvatar.jsx';
 import CountryMap from './components/CountryMap.jsx';
+import BrandLogo from './components/BrandLogo.jsx';
+
+const THEME_KEY = 'krikbuzz_theme';
+const THEMES = [
+  { id: 'dark', label: 'Dark', icon: '🌙' },
+  { id: 'light', label: 'Light', icon: '☀️' },
+  { id: 'midnight', label: 'Midnight', icon: '🖤' },
+];
+const THEME_META_COLOR = { dark: '#070d18', light: '#f1f5f9', midnight: '#000000' };
+
+function readInitialTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'midnight' || saved === 'dark') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'dark';
+}
 import {
   FeaturedNewsSection,
   SeriesView,
@@ -58,6 +77,7 @@ function readNotifPref() {
 
 export default function App() {
   const [matches, setMatches] = useState([]);
+  const [theme, setTheme] = useState(() => readInitialTheme());
   const [navSection, setNavSection] = useState('home'); // home | series | teams | fixtures | stats | rankings | news
   const [category, setCategory] = useState('men'); // 'men' | 'women'
   const [matchId, setMatchId] = useState('demo');
@@ -152,6 +172,29 @@ export default function App() {
   useEffect(() => {
     const t = setInterval(() => setTickSeconds((s) => s + 1), 1000);
     return () => clearInterval(t);
+  }, []);
+
+  // Apply selected appearance theme to document root and persist in localStorage
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // ignore storage errors
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', THEME_META_COLOR[theme] || '#070d18');
+  }, [theme]);
+
+  // Sync theme across open tabs
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === THEME_KEY && (e.newValue === 'dark' || e.newValue === 'light' || e.newValue === 'midnight')) {
+        setTheme(e.newValue);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
   // Verify stored token on startup
@@ -283,7 +326,7 @@ export default function App() {
     <div className={`app-shell ${category === 'women' ? 'theme-women' : 'theme-men'}`}>
       <header className="topbar">
         <div className="brand">
-          <div className="brand-mark" aria-hidden="true">K</div>
+          <BrandLogo size={38} />
           <div>
             <div className="brand-title">
               Krikbuzz Live
@@ -318,6 +361,23 @@ export default function App() {
           >
             <span aria-hidden="true">🔍</span> Search
           </button>
+
+          <div className="theme-switcher" role="group" aria-label="Appearance theme">
+            {THEMES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={`theme-btn ${theme === t.id ? 'active' : ''}`}
+                aria-pressed={theme === t.id}
+                title={`Switch to ${t.label} theme`}
+                aria-label={`${t.label} theme`}
+                onClick={() => setTheme(t.id)}
+              >
+                <span aria-hidden="true">{t.icon}</span>
+                <span className="theme-btn-label">{t.label}</span>
+              </button>
+            ))}
+          </div>
 
           {latencyMs !== null && status === 'live' && (
             <span className={`chip tabular ${latencyMs < 1000 ? 'ok' : 'warn'}`} title="End-to-end delivery latency">

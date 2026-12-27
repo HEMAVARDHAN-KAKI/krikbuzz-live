@@ -381,7 +381,8 @@ export default function App() {
             onClick={() => setSearchOpen((v) => !v)}
             aria-label="Search matches, teams, and players"
           >
-            <span aria-hidden="true">🔍</span> Search
+            <span aria-hidden="true">🔍</span>
+            <span className="mobile-hide-label">Search</span>
           </button>
 
           <div className="theme-dropdown-wrap">
@@ -415,7 +416,8 @@ export default function App() {
             aria-label={notifEnabled ? 'Turn off outside-app wicket alerts' : 'Turn on outside-app wicket alerts'}
             title={notifEnabled ? 'Desktop wicket alerts ON (click to mute)' : 'Desktop wicket alerts OFF (click to enable)'}
           >
-            <span>{notifEnabled ? '🔔 Alerts On' : '🔕 Alerts Off'}</span>
+            <span aria-hidden="true">{notifEnabled ? '🔔' : '🔕'}</span>
+            <span className="mobile-hide-label">{notifEnabled ? 'Alerts On' : 'Alerts Off'}</span>
           </button>
 
           {authState.user ? (
@@ -488,36 +490,36 @@ export default function App() {
         {/* Top Matches header bar + Men's/Women's Switcher + Cricket Schedule link */}
         <section className="category-bar" aria-label="Top Matches and category switcher">
           <div className="top-matches-head-row">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <div className="top-matches-title-line">
               <span className="top-matches-title">
                 Top Matches <span className="crex-live-inline">• Live ({matches.filter((m) => m.isDemo).length})</span>
               </span>
-              <div className="category-toggle" role="tablist" aria-label="Men's or Women's cricket">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={category === 'men'}
-                  className={`cat-btn ${category === 'men' ? 'active men' : ''}`}
-                  onClick={() => handleCategorySwitch('men')}
-                >
-                  Men&apos;s Cricket
-                  <span className="cat-count tabular">{menMatches.length}</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={category === 'women'}
-                  className={`cat-btn ${category === 'women' ? 'active women' : ''}`}
-                  onClick={() => handleCategorySwitch('women')}
-                >
-                  Women&apos;s Cricket
-                  <span className="cat-count tabular">{womenMatches.length}</span>
-                </button>
-              </div>
+              <button type="button" className="crex-link-btn" onClick={() => setNavSection('fixtures')}>
+                Cricket Schedule ›
+              </button>
             </div>
-            <button type="button" className="crex-link-btn" onClick={() => setNavSection('fixtures')}>
-              Cricket Schedule ›
-            </button>
+            <div className="category-toggle" role="tablist" aria-label="Men's or Women's cricket">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={category === 'men'}
+                className={`cat-btn ${category === 'men' ? 'active men' : ''}`}
+                onClick={() => handleCategorySwitch('men')}
+              >
+                Men&apos;s Cricket
+                <span className="cat-count tabular">{menMatches.length}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={category === 'women'}
+                className={`cat-btn ${category === 'women' ? 'active women' : ''}`}
+                onClick={() => handleCategorySwitch('women')}
+              >
+                Women&apos;s Cricket
+                <span className="cat-count tabular">{womenMatches.length}</span>
+              </button>
+            </div>
           </div>
 
           {visibleMatches.length > 0 && (

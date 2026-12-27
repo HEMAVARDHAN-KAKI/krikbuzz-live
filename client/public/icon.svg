@@ -1,37 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0b1528"/>
-      <stop offset="60%" stop-color="#12284a"/>
-      <stop offset="100%" stop-color="#0a1222"/>
+      <stop offset="0%" stop-color="#14080a"/>
+      <stop offset="52%" stop-color="#7f1d1d"/>
+      <stop offset="100%" stop-color="#090d16"/>
     </linearGradient>
-    <linearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#f59e0b"/>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
     </linearGradient>
-    <linearGradient id="arc" x1="0%" y1="100%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.15"/>
+    <linearGradient id="trail" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#dc2626" stop-opacity="0.1"/>
       <stop offset="100%" stop-color="#fde047"/>
     </linearGradient>
-    <radialGradient id="ball" cx="35%" cy="32%" r="70%">
-      <stop offset="0%" stop-color="#f87171"/>
-      <stop offset="100%" stop-color="#991b1b"/>
-    </radialGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" stroke="url(#rim)" stroke-width="2.4"/>
-  <path d="M27 39 Q39 30 50 17" fill="none" stroke="url(#arc)" stroke-width="3" stroke-linecap="round"/>
-  <path d="M23 39 L15 51 L19 52 L26 42 Z" fill="#e2e8f0"/>
-  <path d="M27 39 L33 49 L38 52 L34 54 L28 49 L25 41 Z" fill="#f8fafc"/>
-  <path d="M22 26 C26 24, 31 26, 31 32 L29 41 L21 40 Z" fill="#2563eb"/>
-  <path d="M22 27 L30 28" stroke="#f97316" stroke-width="1.8" stroke-linecap="round"/>
-  <circle cx="29" cy="18.5" r="5.2" fill="#1e40af" stroke="#e2e8f0" stroke-width="0.9"/>
-  <path d="M32 17 L36.5 18.2 L33 20.5 Z" fill="#93c5fd"/>
-  <path d="M28 26 L36 22 L39 27" fill="none" stroke="#fde68a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M24 27 L31 30 L38 27" fill="none" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <g transform="rotate(-38 38 27)">
-    <rect x="37" y="25" width="3" height="9" rx="1.2" fill="#0f172a"/>
-    <rect x="35.3" y="8.5" width="6.4" height="17" rx="1.8" fill="#f5d08a" stroke="#92400e" stroke-width="0.9"/>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" stroke="url(#gold)" stroke-width="2.4"/>
+  <ellipse cx="31" cy="34" rx="23" ry="15" fill="none" stroke="url(#gold)" stroke-width="1.6" stroke-dasharray="10 4 4 4" opacity="0.65" transform="rotate(-22 31 34)"/>
+  <path d="M20 40 Q32 22 50 15" fill="none" stroke="url(#trail)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M26 39 L19 52 L23 53 L29 42 Z" fill="#fef3c7"/>
+  <path d="M29 39 L36 47 L42 49 L39 52.5 L33 49 L27 42 Z" fill="#ffffff"/>
+  <path d="M24 26 C28 23.5, 34 25.5, 33.5 32 L30.5 41.5 L22.5 40 Z" fill="#dc2626" stroke="#facc15" stroke-width="0.9"/>
+  <circle cx="30" cy="18.2" r="5.1" fill="#0f172a" stroke="#facc15" stroke-width="1.1"/>
+  <path d="M33.2 16.5 L37.8 16 L34.2 19.6 Z" fill="#fde047"/>
+  <path d="M27 26 L20 20 L17 24" fill="none" stroke="#fde68a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 26 L24 23 L17 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="rotate(42 17 24)">
+    <rect x="15.7" y="21" width="2.6" height="8" rx="1.1" fill="#0f172a"/>
+    <rect x="13.9" y="6.5" width="6.2" height="15.5" rx="1.7" fill="url(#gold)" stroke="#78350f" stroke-width="0.8"/>
   </g>
-  <circle cx="50.5" cy="16.5" r="4.6" fill="url(#ball)" stroke="#fff" stroke-width="0.7"/>
-  <circle cx="54" cy="52" r="5" fill="#10b981" stroke="#0b1528" stroke-width="1.8"/>
+  <circle cx="51" cy="15" r="4.5" fill="#ef4444" stroke="#fef08a" stroke-width="0.9"/>
+  <rect x="6" y="49" width="22" height="9.5" rx="4.75" fill="#090d16" stroke="#facc15" stroke-width="0.9"/>
+  <text x="17" y="56.1" text-anchor="middle" fill="#fde047" font-size="6.5" font-weight="900" font-family="system-ui, sans-serif">360°</text>
+  <circle cx="54" cy="52" r="4.8" fill="#10b981" stroke="#090d16" stroke-width="1.8"/>
 </svg>

@@ -5,15 +5,20 @@
  * NOTE: Reference snapshots are clearly marked in the UI as illustrative
  * season snapshots; live match ratings from the active simulator are shown separately.
  */
-export const RANKING_YEARS = ['2026', '2025', '2024', '2023'];
+export const RANKING_YEARS = ['2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018'];
 
-// Deterministic historical rotation presets so every year (2023-2026)
+// Deterministic historical rotation presets so every year (2018-2026)
 // displays realistic season shifts across Teams, Batters, and Bowlers.
 const YEAR_OFFSETS = {
   '2026': { shift: 0, ratingDelta: 0 },
   '2025': { shift: 1, ratingDelta: -6 },
   '2024': { shift: 2, ratingDelta: -12 },
   '2023': { shift: 3, ratingDelta: -18 },
+  '2022': { shift: 4, ratingDelta: -22 },
+  '2021': { shift: 5, ratingDelta: -26 },
+  '2020': { shift: 6, ratingDelta: -30 },
+  '2019': { shift: 7, ratingDelta: -34 },
+  '2018': { shift: 8, ratingDelta: -38 },
 };
 
 // Explicit IPL champion-first ordering overrides by season
@@ -22,6 +27,11 @@ const IPL_CHAMPION_ORDER = {
   '2025': ['RCB', 'MI', 'PBKS', 'GT', 'DC', 'SRH', 'KKR', 'LSG', 'RR', 'CSK'],
   '2024': ['KKR', 'SRH', 'RR', 'RCB', 'CSK', 'DC', 'LSG', 'GT', 'PBKS', 'MI'],
   '2023': ['CSK', 'GT', 'MI', 'LSG', 'RR', 'RCB', 'KKR', 'PBKS', 'DC', 'SRH'],
+  '2022': ['GT', 'RR', 'RCB', 'LSG', 'DC', 'PBKS', 'KKR', 'SRH', 'CSK', 'MI'],
+  '2021': ['CSK', 'KKR', 'DC', 'RCB', 'MI', 'PBKS', 'RR', 'SRH', 'GT', 'LSG'],
+  '2020': ['MI', 'DC', 'SRH', 'RCB', 'KKR', 'PBKS', 'CSK', 'RR', 'GT', 'LSG'],
+  '2019': ['MI', 'CSK', 'DC', 'SRH', 'KKR', 'PBKS', 'RR', 'RCB', 'GT', 'LSG'],
+  '2018': ['CSK', 'SRH', 'KKR', 'RR', 'MI', 'RCB', 'PBKS', 'DC', 'GT', 'LSG'],
 };
 
 const WPL_CHAMPION_ORDER = {

@@ -701,10 +701,12 @@ export function RankingsView({ matches, category }) {
       <div className="portal-section-head" style={{ flexWrap: 'wrap' }}>
         <div>
           <h2 className="portal-heading">Format Rankings · {category === 'women' ? "Women's" : "Men's"} ({year})</h2>
-          <div className="card-sub">Switch format and year (2023–2026) across T20, ODI, WTC, IPL, BBL, and SA20</div>
+          <div className="card-sub">Switch format and year (2018–2026) across T20, ODI, WTC, IPL, BBL, and SA20</div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <label htmlFor="ranking-year-select" className="sr-only">Ranking year</label>
+          <label htmlFor="ranking-year-select" className="card-sub" style={{ fontWeight: 700 }}>
+            Year:
+          </label>
           <select
             id="ranking-year-select"
             className="theme-select tabular"

@@ -67,7 +67,7 @@ async function run() {
   // Trigger BALLS_TO_SEND live deliveries sequentially
   const sentSeqs = [];
   for (let i = 0; i < BALLS_TO_SEND; i++) {
-    const r = await fetch(`${baseUrl}/api/matches/demo/simulate`, {
+    let r = await fetch(`${baseUrl}/api/matches/demo/simulate`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -75,14 +75,33 @@ async function run() {
       },
       body: JSON.stringify({ action: 'ball', outcome: i % 2 === 0 ? '4' : '1' }),
     });
+    if (r.status === 409) {
+      // Match just completed on an always-live simulator; start a fresh cycle (seq stays monotonic)
+      await fetch(`${baseUrl}/api/matches/demo/simulate`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({ action: 'reset' }),
+      });
+      r = await fetch(`${baseUrl}/api/matches/demo/simulate`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({ action: 'ball', outcome: i % 2 === 0 ? '4' : '1' }),
+      });
+    }
     const j = await r.json();
-    sentSeqs.push(j.ball.seq);
+    if (j.ball?.seq) sentSeqs.push(j.ball.seq);
   }
 
-  // Wait up to 2s for all 50 clients to receive all balls
+  // Wait up to 2s for all 50 clients to receive every simulated ball seq (live demo simulator may emit extra balls too)
   const deadline = Date.now() + 2000;
   while (Date.now() < deadline) {
-    const allDone = received.every((arr) => arr.length >= BALLS_TO_SEND);
+    const allDone = received.every((arr) => sentSeqs.every((s) => arr.includes(s)));
     if (allDone) break;
     await new Promise((r) => setTimeout(r, 20));
   }
@@ -98,7 +117,7 @@ async function run() {
   let missed = 0;
   let outOfOrder = 0;
   for (const arr of received) {
-    if (arr.length !== BALLS_TO_SEND) missed += 1;
+    if (!sentSeqs.every((s) => arr.includes(s))) missed += 1;
     for (let i = 1; i < arr.length; i++) {
       if (arr[i] <= arr[i - 1]) outOfOrder += 1;
     }

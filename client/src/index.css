@@ -2434,17 +2434,10 @@ button, input, select, textarea {
   align-items: center;
 }
 .theme-select {
-  appearance: none;
-  -webkit-appearance: none;
-  padding: 6px 28px 6px 11px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1.5px solid var(--border-strong);
   background-color: var(--surface-2);
-  background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
-    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
-  background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%;
-  background-size: 5px 5px, 5px 5px;
-  background-repeat: no-repeat;
   color: var(--text);
   font-size: 12.5px;
   font-weight: 700;

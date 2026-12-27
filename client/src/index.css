@@ -3063,19 +3063,6 @@ button, input, select, textarea {
   .topbar-actions .chip.latency-hide-sm {
     display: none;
   }
-  @media (max-width: 520px) {
-    .topbar {
-      grid-template-columns: 1fr;
-      grid-template-areas:
-        "brand"
-        "actions"
-        "nav";
-      gap: 7px;
-    }
-    .topbar-actions {
-      justify-content: flex-start;
-    }
-  }
 
   .mobile-hide-label {
     display: none;
@@ -3119,6 +3106,20 @@ button, input, select, textarea {
     flex: 0 0 84vw;
     min-width: 264px;
     max-width: 340px;
+  }
+}
+
+@media (max-width: 520px) {
+  .topbar {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "brand"
+      "actions"
+      "nav";
+    gap: 7px;
+  }
+  .topbar-actions {
+    justify-content: flex-start;
   }
 }
 

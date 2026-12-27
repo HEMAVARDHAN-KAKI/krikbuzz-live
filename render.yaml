@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: krikbuzz-live
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DB_PATH
+        value: /app/data/krikbuzz.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SIM_ENABLED
+        value: "true"
+      - key: SIM_INTERVAL_MS
+        value: "2500"
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        value: admin@krikbuzz.live
+      - key: ADMIN_PASSWORD
+        value: Admin@123!

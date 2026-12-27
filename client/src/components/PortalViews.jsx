@@ -4,6 +4,7 @@ import PlayerAvatar from './PlayerAvatar.jsx';
 import { FORMAT_TABS, FORMAT_RANKINGS } from '../data/rankingsData.js';
 import { getSquad } from '../data/squadsData.js';
 import { SquadList } from './SquadsPanel.jsx';
+import PlayerStatsModal from './PlayerStatsModal.jsx';
 
 const NEWS_FILTERS = ['Top Headlines', 'Latest', 'Player\'s Life', 'Analysis'];
 
@@ -619,6 +620,7 @@ function RankDelta({ delta = 0 }) {
 export function RankingsView({ matches, category }) {
   const [formatId, setFormatId] = useState('T20'); // T20 | ODI | WTC | BBL | SA20
   const [subTab, setSubTab] = useState('teams');   // teams | batters | bowlers
+  const [selectedPlayer, setSelectedPlayer] = useState(null);
 
   const formatMeta = FORMAT_TABS.find((f) => f.id === formatId) || FORMAT_TABS[0];
   const dataset = FORMAT_RANKINGS[category]?.[formatId] || FORMAT_RANKINGS.men.T20;
@@ -770,7 +772,20 @@ export function RankingsView({ matches, category }) {
             </thead>
             <tbody>
               {dataset[subTab].map((p) => (
-                <tr key={`${p.name}-${p.team}`} className={p.rank === 1 ? 'rank-row-top' : ''}>
+                <tr
+                  key={`${p.name}-${p.team}`}
+                  className={`rank-player-row ${p.rank === 1 ? 'rank-row-top' : ''}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`View stats for ${p.name}`}
+                  onClick={() => setSelectedPlayer(p)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedPlayer(p);
+                    }
+                  }}
+                >
                   <td className="tabular">
                     <span className={`rank-badge ${p.rank <= 3 ? `medal-${p.rank}` : ''}`}>
                       {p.rank}
@@ -786,7 +801,10 @@ export function RankingsView({ matches, category }) {
                         size={32}
                         active={p.rank === 1}
                       />
-                      <strong>{p.name}</strong>
+                      <div>
+                        <strong>{p.name}</strong>
+                        <div className="rank-click-hint">View stats ›</div>
+                      </div>
                     </div>
                   </td>
                   <td>
@@ -836,6 +854,18 @@ export function RankingsView({ matches, category }) {
             </tbody>
           </table>
         </div>
+      )}
+
+      {selectedPlayer && (
+        <PlayerStatsModal
+          player={selectedPlayer}
+          formatId={formatId}
+          formatLabel={category === 'women' && formatId === 'BBL' ? 'WBBL' : formatMeta.label}
+          subTab={subTab}
+          category={category}
+          matches={matches}
+          onClose={() => setSelectedPlayer(null)}
+        />
       )}
     </section>
   );

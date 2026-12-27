@@ -426,7 +426,7 @@ export default function App() {
               <span aria-hidden="true">{THEMES.find((t) => t.id === theme)?.icon || '☀️'}</span>
             </button>
             {themeMenuOpen && (
-              <div className="header-dropdown-menu" role="menu" aria-label="Appearance theme">
+              <div className="header-dropdown-menu align-left" role="menu" aria-label="Appearance theme">
                 {THEMES.map((t) => (
                   <button
                     key={t.id}

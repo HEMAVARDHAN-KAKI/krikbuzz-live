@@ -108,30 +108,41 @@ export default function App() {
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
     const options = {
       body,
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      icon: `${window.location.origin}/icon-192.png`,
+      badge: `${window.location.origin}/icon-192.png`,
       tag,
       renotify: true,
     };
+    const fallbackDirect = () => {
+      try {
+        // Direct Notification API works reliably on desktop browsers whenever tab is open/minimized
+        new Notification(title, {
+          body,
+          icon: `${window.location.origin}/icon-192.png`,
+          tag,
+        });
+      } catch (err) {
+        console.warn('[notif] direct Notification failed:', err);
+      }
+    };
+
     try {
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker
           .getRegistration()
           .then((reg) => {
-            if (reg && typeof reg.showNotification === 'function') {
+            if (reg?.active && typeof reg.showNotification === 'function') {
               return reg.showNotification(title, options);
             }
-            new Notification(title, options);
+            fallbackDirect();
             return undefined;
           })
-          .catch(() => {
-            try { new Notification(title, options); } catch { /* ignore */ }
-          });
+          .catch(() => fallbackDirect());
       } else {
-        new Notification(title, options);
+        fallbackDirect();
       }
     } catch {
-      // ignore notification API errors in restricted contexts
+      fallbackDirect();
     }
   }, []);
 
@@ -144,7 +155,7 @@ export default function App() {
       } catch {
         enabledNow = false;
       }
-      if (enabledNow && notifEnabled) {
+      if (enabledNow && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         showBrowserNotification(
           alert.title || 'Krikbuzz Live Wicket!',
           alert.body,
@@ -152,7 +163,7 @@ export default function App() {
         );
       }
     },
-    [notifEnabled, pushToast, showBrowserNotification]
+    [pushToast, showBrowserNotification]
   );
 
   // Sync mute/unmute preference immediately across all open browser tabs

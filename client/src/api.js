@@ -2,6 +2,20 @@ const TOKEN_KEY = 'krikbuzz_token';
 const USER_KEY = 'krikbuzz_user';
 const SNAPSHOT_PREFIX = 'krikbuzz_snapshot_';
 
+// Optional external backend origin when frontend is hosted on Vercel
+// Example: https://krikbuzz-live.onrender.com (leave empty for same-origin)
+export const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+
+export function getWsBaseUrl() {
+  const explicit = (import.meta.env.VITE_WS_URL || '').replace(/\/+$/, '');
+  if (explicit) return explicit;
+  if (API_BASE) {
+    return API_BASE.replace(/^http/i, (m) => (m.toLowerCase() === 'https' ? 'wss' : 'ws'));
+  }
+  const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
+  return `${proto}://${window.location.host}`;
+}
+
 export function getStoredAuth() {
   try {
     const token = localStorage.getItem(TOKEN_KEY);
@@ -48,7 +62,8 @@ export async function apiRequest(path, { method = 'GET', body, token } = {}) {
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
-  const res = await fetch(path, {
+  const targetUrl = path.startsWith('http') ? path : `${API_BASE}${path}`;
+  const res = await fetch(targetUrl, {
     method,
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,

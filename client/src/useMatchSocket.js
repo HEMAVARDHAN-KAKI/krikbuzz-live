@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { api, saveOfflineSnapshot, loadOfflineSnapshot } from './api.js';
+import { api, getWsBaseUrl, saveOfflineSnapshot, loadOfflineSnapshot } from './api.js';
 
 /**
  * Reconnecting WebSocket hook with exact seq replay tracking (M3).
@@ -80,8 +80,8 @@ export function useMatchSocket(matchId, { onWicketAlert } = {}) {
       }
 
       setStatus(retryAttempt === 0 ? 'connecting' : 'reconnecting');
-      const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
-      const url = `${proto}://${window.location.host}/ws?matchId=${encodeURIComponent(matchId)}&since=${lastSeqRef.current}`;
+      const wsBase = getWsBaseUrl();
+      const url = `${wsBase}/ws?matchId=${encodeURIComponent(matchId)}&since=${lastSeqRef.current}`;
 
       try {
         ws = new WebSocket(url);

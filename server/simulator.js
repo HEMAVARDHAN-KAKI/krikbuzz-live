@@ -129,7 +129,10 @@ export function createMatchEngine({ db, bus }) {
 
   async function processCommentaryAsync(matchId, ball) {
     try {
-      const { commentary, source } = await generateBallCommentary(ball);
+      // Reserve LLM RPM headroom for primary `demo` highlights, Ask Q&A, Moderation & Summaries
+      const isHighlight = ball.isWicket || ball.runs >= 4 || Boolean(ball.extraType);
+      const skipLlm = matchId !== config.demoMatchId && !isHighlight;
+      const { commentary, source } = await generateBallCommentary(ball, { skipLlm });
       db.updateBallCommentary(matchId, ball.seq, commentary, source);
       bus.publish(matchId, {
         type: 'commentary',

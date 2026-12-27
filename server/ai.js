@@ -139,7 +139,9 @@ function buildFallbackCommentary(ball) {
   return `${bat} picks up ${ball.runs} run${ball.runs === 1 ? '' : 's'} off ${bowl} at ${overLabel}.`;
 }
 
-export async function generateBallCommentary(ball) {
+let commentaryCooldownUntil = 0;
+
+export async function generateBallCommentary(ball, { skipLlm = false } = {}) {
   const ballFact = {
     over: `${ball.over - 1}.${ball.ballInOver}`,
     innings: ball.innings,
@@ -153,18 +155,23 @@ export async function generateBallCommentary(ball) {
     wicketType: ball.wicketType,
   };
 
-  const llm = await callLlm({
-    systemPrompt:
-      'You are a crisp, energetic cricket commentator. Write EXACTLY ONE short sentence (max 20 words) describing ONLY this delivery from the JSON facts provided. Do NOT mention match totals, past overs, career stats, stadium, or weather. Never invent any fact or number.',
-    userPrompt: `Ball facts JSON:\n${JSON.stringify(ballFact)}`,
-    temperature: 0.45,
-    maxTokens: 60,
-  });
+  if (!skipLlm && Date.now() >= commentaryCooldownUntil) {
+    const llm = await callLlm({
+      systemPrompt:
+        'You are a crisp, energetic cricket commentator. Write EXACTLY ONE short sentence (max 20 words) describing ONLY this delivery from the JSON facts provided. Do NOT mention match totals, past overs, career stats, stadium, or weather. Never invent any fact or number.',
+      userPrompt: `Ball facts JSON:\n${JSON.stringify(ballFact)}`,
+      temperature: 0.45,
+      maxTokens: 60,
+    });
 
-  if (llm?.text) {
-    const oneLine = llm.text.replace(/\s+/g, ' ').replace(/^["']|["']$/g, '').trim();
-    if (oneLine && oneLine.length <= 200) {
-      return { commentary: oneLine, source: llm.provider };
+    if (llm?.text) {
+      const oneLine = llm.text.replace(/\s+/g, ' ').replace(/^["']|["']$/g, '').trim();
+      if (oneLine && oneLine.length <= 200) {
+        return { commentary: oneLine, source: llm.provider };
+      }
+    } else if (getActiveAiProvider() !== 'deterministic') {
+      // Back off commentary LLM calls briefly on error/429 so Ask & Moderation keep quota headroom
+      commentaryCooldownUntil = Date.now() + 20_000;
     }
   }
 

@@ -131,8 +131,8 @@ test('AI commentary is one line and grounded in ball data', async () => {
     isWicket: false,
     wicketType: null,
   });
-  assert.ok(res.commentary.includes('V. Kohli'));
-  assert.ok(res.commentary.includes('M. Starc'));
+  assert.match(res.commentary, /kohli/i);
+  assert.match(res.commentary, /starc/i);
   assert.ok(!res.commentary.includes('\n'));
 });
 

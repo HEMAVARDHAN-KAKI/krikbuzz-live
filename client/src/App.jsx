@@ -31,7 +31,7 @@ function readInitialTheme() {
   } catch {
     // ignore storage errors
   }
-  return 'dark';
+  return 'light';
 }
 import {
   FeaturedNewsSection,

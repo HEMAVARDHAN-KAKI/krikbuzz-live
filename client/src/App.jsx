@@ -376,10 +376,10 @@ export default function App() {
           <BrandLogo size={38} />
           <div>
             <div className="brand-title">
-              Krikbuzz Live
+              <span className="brand-name-text">Krikbuzz Live</span>
               <span className={`live-pill ${status === 'live' ? '' : 'offline'}`}>
                 <span className="live-dot" aria-hidden="true" />
-                {status === 'live' ? 'Live' : status}
+                <span className="live-pill-text">{status === 'live' ? 'Live' : status}</span>
               </span>
             </div>
             <div className="brand-sub">Real-time match centre · AI commentary &amp; Q&amp;A</div>
@@ -426,7 +426,7 @@ export default function App() {
               <span aria-hidden="true">{THEMES.find((t) => t.id === theme)?.icon || '☀️'}</span>
             </button>
             {themeMenuOpen && (
-              <div className="header-dropdown-menu align-left" role="menu" aria-label="Appearance theme">
+              <div className="header-dropdown-menu align-right" role="menu" aria-label="Appearance theme">
                 {THEMES.map((t) => (
                   <button
                     key={t.id}
@@ -447,12 +447,6 @@ export default function App() {
               </div>
             )}
           </div>
-
-          {latencyMs !== null && status === 'live' && (
-            <span className={`chip tabular ${latencyMs < 1000 ? 'ok' : 'warn'}`} title="End-to-end delivery latency">
-              {latencyMs} ms
-            </span>
-          )}
 
           <button
             type="button"
@@ -477,7 +471,10 @@ export default function App() {
                   setThemeMenuOpen(false);
                 }}
               >
-                <span>{authState.user.name} · {authState.user.role}</span>
+                <span>
+                  {authState.user.name}
+                  <span className="account-role-suffix"> · {authState.user.role}</span>
+                </span>
                 <span className="caret-sm" aria-hidden="true">▾</span>
               </button>
               {accountMenuOpen && (

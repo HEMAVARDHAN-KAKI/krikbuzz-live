@@ -3113,15 +3113,60 @@ button, input, select, textarea {
 
 @media (max-width: 520px) {
   .topbar {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr auto;
     grid-template-areas:
-      "brand"
-      "actions"
-      "nav";
+      "brand actions"
+      "nav nav";
+    gap: 8px 6px;
+    padding: 9px 10px;
+  }
+  .brand {
     gap: 7px;
   }
+  .brand-logo-svg {
+    width: 30px;
+    height: 30px;
+  }
+  .brand-title {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .live-pill {
+    padding: 2px 5px;
+  }
+  .live-pill-text {
+    display: none;
+  }
   .topbar-actions {
-    justify-content: flex-start;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .account-role-suffix {
+    display: none;
+  }
+  .account-pill-btn {
+    padding: 5px 8px;
+    font-size: 11.5px;
+    max-width: 96px;
+  }
+  .account-pill-btn > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .theme-symbol-btn,
+  .crex-search-pill,
+  .topbar-actions .btn-icon {
+    min-width: 30px;
+    min-height: 30px;
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+  .topbar-actions .btn-primary.btn-sm {
+    padding: 4px 9px;
+    font-size: 11.5px;
+    min-height: 30px;
   }
 }
 

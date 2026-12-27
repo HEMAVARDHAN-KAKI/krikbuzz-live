@@ -13,6 +13,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/api/:path*", "destination": "https://krikbuzz-live-8rjy.onrender.com/api/:path*" },
     { "source": "/((?!api/|ws).*)", "destination": "/index.html" }
   ]
 }

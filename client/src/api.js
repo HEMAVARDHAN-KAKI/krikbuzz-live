@@ -2,9 +2,15 @@ const TOKEN_KEY = 'krikbuzz_token';
 const USER_KEY = 'krikbuzz_user';
 const SNAPSHOT_PREFIX = 'krikbuzz_snapshot_';
 
-// Optional external backend origin when frontend is hosted on Vercel
-// Example: https://krikbuzz-live.onrender.com (leave empty for same-origin)
-export const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+// Optional external backend origin when frontend is hosted on Vercel.
+// Uses VITE_API_URL if set; on *.vercel.app falls back to the live Render backend.
+const DEFAULT_RENDER_BACKEND = 'https://krikbuzz-live-8rjy.onrender.com';
+const isVercelHost =
+  typeof window !== 'undefined' && /\.vercel\.app$/i.test(window.location.hostname);
+
+export const API_BASE = (
+  import.meta.env.VITE_API_URL || (isVercelHost ? DEFAULT_RENDER_BACKEND : '')
+).replace(/\/+$/, '');
 
 export function getWsBaseUrl() {
   const explicit = (import.meta.env.VITE_WS_URL || '').replace(/\/+$/, '');

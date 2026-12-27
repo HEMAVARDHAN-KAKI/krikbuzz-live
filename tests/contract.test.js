@@ -38,6 +38,13 @@ test('full contract: health, auth/roles, simulate, balls replay, WS replay-befor
   const health = await req('/api/health');
   assert.equal(health.status, 200);
   assert.equal(health.data.status, 'ok');
+  assert.equal(health.data.pushEnabled, true);
+
+  // 1b. Web Push VAPID public key endpoint
+  const vapid = await req('/api/push/vapid-public-key');
+  assert.equal(vapid.status, 200);
+  assert.equal(vapid.data.enabled, true);
+  assert.ok(typeof vapid.data.publicKey === 'string' && vapid.data.publicKey.length > 40);
 
   // 2. Auth signup (attempting role escalation to admin must still yield 'fan')
   const signup = await req('/api/auth/signup', {

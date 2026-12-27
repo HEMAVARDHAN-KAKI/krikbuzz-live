@@ -120,6 +120,12 @@ export function createDb(customPath) {
       keys_json TEXT NOT NULL,
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS app_meta (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
   `);
 
   // Idempotent migration for existing databases created before `category` existed
@@ -590,6 +596,21 @@ export function createDb(customPath) {
     return rows.map(mapSummary);
   }
 
+  // ---- App metadata (e.g. generated VAPID keys) ----
+  function getMeta(key) {
+    const row = sql.prepare('SELECT value FROM app_meta WHERE key = ?').get(key);
+    return row ? row.value : null;
+  }
+
+  function setMeta(key, value) {
+    const now = new Date().toISOString();
+    sql.prepare(
+      `INSERT INTO app_meta (key, value, updated_at)
+       VALUES (?, ?, ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
+    ).run(key, String(value), now);
+  }
+
   // ---- Push subscriptions (Bonus) ----
   function savePushSubscription({ endpoint, userId, matchId, keys }) {
     const now = new Date().toISOString();
@@ -601,6 +622,21 @@ export function createDb(customPath) {
          match_id = excluded.match_id,
          keys_json = excluded.keys_json`
     ).run(endpoint, userId || null, matchId || null, JSON.stringify(keys || {}), now);
+  }
+
+  function getPushSubscriptionsForMatch(matchId) {
+    return sql
+      .prepare('SELECT endpoint, user_id, match_id, keys_json FROM push_subscriptions WHERE match_id = ? OR match_id = ? OR match_id IS NULL')
+      .all(matchId, 'all');
+  }
+
+  function deletePushSubscription(endpoint) {
+    sql.prepare('DELETE FROM push_subscriptions WHERE endpoint = ?').run(endpoint);
+  }
+
+  function countPushSubscriptions() {
+    const row = sql.prepare('SELECT COUNT(*) AS cnt FROM push_subscriptions WHERE endpoint LIKE ?').get('https://%');
+    return Number(row?.cnt || 0);
   }
 
   function close() {
@@ -629,7 +665,12 @@ export function createDb(customPath) {
     getRecentChatMessages,
     saveInningsSummary,
     getInningsSummaries,
+    getMeta,
+    setMeta,
     savePushSubscription,
+    getPushSubscriptionsForMatch,
+    deletePushSubscription,
+    countPushSubscriptions,
     close,
   };
 }

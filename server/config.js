@@ -57,6 +57,11 @@ export const config = {
     maxMessages: 5,
     windowMs: 10_000,
   },
+  push: {
+    vapidPublicKey: (process.env.VAPID_PUBLIC_KEY || '').trim(),
+    vapidPrivateKey: (process.env.VAPID_PRIVATE_KEY || '').trim(),
+    vapidSubject: (process.env.VAPID_SUBJECT || 'mailto:admin@krikbuzz.live').trim(),
+  },
 };
 
 export function getActiveAiProvider() {

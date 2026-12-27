@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { computeMatchState } from '../cricket.js';
 
-export function createMatchesRouter({ db, auth, engine }) {
+export function createMatchesRouter({ db, auth, engine, pushService }) {
   const router = Router();
 
   function formatMatchSummary(match) {
@@ -74,19 +74,39 @@ export function createMatchesRouter({ db, auth, engine }) {
     return res.json({ matchId: match.id, cycle: match.cycle, summaries });
   });
 
-  // POST /api/matches/:id/push-subscribe (Bonus: browser push subscription storage)
+  // POST /api/matches/:id/push-subscribe (Bonus: browser Web Push subscription storage)
   router.post('/:id/push-subscribe', auth.optionalAuth, (req, res) => {
     const match = db.getMatch(req.params.id);
     if (!match) return res.status(404).json({ error: 'Match not found.' });
-    const { endpoint, keys } = req.body || {};
+    const { endpoint, keys, scope } = req.body || {};
     if (!endpoint) return res.status(400).json({ error: 'Subscription endpoint is required.' });
+    const webPushReady = Boolean(
+      typeof endpoint === 'string' &&
+      /^https:\/\//i.test(endpoint) &&
+      keys?.p256dh &&
+      keys?.auth
+    );
     db.savePushSubscription({
       endpoint,
       userId: req.user?.id || null,
-      matchId: match.id,
+      matchId: scope === 'all' ? 'all' : match.id,
       keys: keys || {},
     });
-    return res.status(201).json({ ok: true });
+    return res.status(201).json({ ok: true, webPushReady });
+  });
+
+  // POST /api/matches/:id/push-test (Bonus: end-to-end verification push to subscriber)
+  router.post('/:id/push-test', async (req, res) => {
+    const match = db.getMatch(req.params.id);
+    if (!match) return res.status(404).json({ error: 'Match not found.' });
+    if (!pushService?.isEnabled()) {
+      return res.status(503).json({ ok: false, error: 'Web Push is not enabled on server.' });
+    }
+    const result = await pushService.sendTestPush(req.body, match.title);
+    if (!result.ok) {
+      return res.status(502).json(result);
+    }
+    return res.json({ ok: true });
   });
 
   // POST /api/matches/:id/simulate — ADMIN ONLY (M1)

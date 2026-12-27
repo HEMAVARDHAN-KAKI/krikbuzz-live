@@ -110,6 +110,11 @@ export const api = {
     apiRequest(`/api/matches/${encodeURIComponent(id)}/ask`, { method: 'POST', body: { question }, token }),
   simulate: (id, payload, token) =>
     apiRequest(`/api/matches/${encodeURIComponent(id)}/simulate`, { method: 'POST', body: payload, token }),
+  getVapidPublicKey: () => apiRequest('/api/push/vapid-public-key'),
   savePushSub: (id, sub, token) =>
     apiRequest(`/api/matches/${encodeURIComponent(id)}/push-subscribe`, { method: 'POST', body: sub, token }),
+  sendTestPush: (id, sub) =>
+    apiRequest(`/api/matches/${encodeURIComponent(id)}/push-test`, { method: 'POST', body: sub }),
+  unsubscribePush: (endpoint) =>
+    apiRequest('/api/push/unsubscribe', { method: 'POST', body: { endpoint } }),
 };

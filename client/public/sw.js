@@ -1,4 +1,4 @@
-const CACHE_NAME = 'krikbuzz-live-v30';
+const CACHE_NAME = 'krikbuzz-live-v31';
 const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -74,19 +74,47 @@ self.addEventListener('fetch', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  let payload = { title: 'Krikbuzz Live Wicket Alert', body: 'A wicket just fell!' };
+  let payload = {
+    title: 'Krikbuzz Live Wicket Alert',
+    body: 'A wicket just fell!',
+    tag: 'krikbuzz-wicket',
+    url: '/',
+  };
   try {
-    payload = event.data ? event.data.json() : payload;
+    if (event.data) {
+      payload = { ...payload, ...event.data.json() };
+    }
   } catch {
     if (event.data) payload.body = event.data.text();
   }
+  const tag = payload.tag || (payload.matchId && payload.seq ? `wicket-${payload.matchId}-${payload.seq}` : 'krikbuzz-wicket');
   event.waitUntil(
     self.registration.showNotification(payload.title || 'Krikbuzz Live', {
-      body: payload.body,
+      body: payload.body || 'A wicket just fell!',
       icon: '/icon-192.png',
       badge: '/icon-192.png',
-      tag: 'krikbuzz-wicket',
+      tag,
       renotify: true,
+      vibrate: [200, 100, 200],
+      data: { url: payload.url || '/' },
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = event.notification.data?.url || '/';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if ('focus' in client) {
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
     })
   );
 });

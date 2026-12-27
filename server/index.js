@@ -8,6 +8,7 @@ import { makeAuthMiddleware } from './auth.js';
 import { createEventBus } from './bus.js';
 import { createWsHub } from './ws.js';
 import { createMatchEngine } from './simulator.js';
+import { createPushService } from './push.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createMatchesRouter } from './routes/matches.js';
 import { createPredictionsRouter } from './routes/predictions.js';
@@ -18,7 +19,8 @@ export async function createAppServer(options = {}) {
   const db = createDb(options.dbPath ?? config.dbPath);
   const auth = makeAuthMiddleware(db);
   const bus = await createEventBus();
-  const engine = createMatchEngine({ db, bus });
+  const pushService = createPushService({ db });
+  const engine = createMatchEngine({ db, bus, pushService });
 
   const app = express();
   app.disable('x-powered-by');
@@ -44,6 +46,7 @@ export async function createAppServer(options = {}) {
       instanceId: config.instanceId,
       busMode: bus.mode,
       aiProvider: getActiveAiProvider(),
+      pushEnabled: pushService.isEnabled(),
       wsClients: wsHub.getStats().totalClients,
       uptimeSeconds: Math.floor(process.uptime()),
       timestamp: new Date().toISOString(),
@@ -62,9 +65,24 @@ export async function createAppServer(options = {}) {
     });
   });
 
+  // Web Push (VAPID) public key & unsubscribe endpoints
+  app.get('/api/push/vapid-public-key', (_req, res) => {
+    res.json({
+      enabled: pushService.isEnabled(),
+      publicKey: pushService.getPublicKey(),
+      subscribers: db.countPushSubscriptions(),
+    });
+  });
+
+  app.post('/api/push/unsubscribe', (req, res) => {
+    const { endpoint } = req.body || {};
+    if (endpoint) db.deletePushSubscription(String(endpoint));
+    res.json({ ok: true });
+  });
+
   // API routers
   app.use('/api/auth', createAuthRouter({ db, auth }));
-  app.use('/api/matches', createMatchesRouter({ db, auth, engine }));
+  app.use('/api/matches', createMatchesRouter({ db, auth, engine, pushService }));
   app.use('/api/matches', createPredictionsRouter({ db, auth }));
   app.use('/api/matches', createChatRouter({ db, auth, bus }));
   app.use('/api/matches', createAskRouter({ db, auth }));

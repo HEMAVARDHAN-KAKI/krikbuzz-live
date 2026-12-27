@@ -123,7 +123,7 @@ function selectActiveBatterAndBowler(match, balls, currentInnings) {
  * The `ball` event is persisted and broadcast over the bus IMMEDIATELY (sub-10ms),
  * and AI commentary is generated afterward and pushed as a separate `commentary` WS event.
  */
-export function createMatchEngine({ db, bus }) {
+export function createMatchEngine({ db, bus, pushService = null }) {
   const loopCooldownTicks = new Map(); // matchId -> remaining cooldown ticks after match end
   let demoTimer = null;
 
@@ -237,16 +237,22 @@ export function createMatchEngine({ db, bus }) {
       scorecard: nextState.scorecard,
     });
 
-    // 2. Wicket push/live alert event (Bonus)
+    // 2. Wicket push/live alert event (Bonus: WS + real server-side VAPID Web Push)
     if (ball.isWicket) {
-      bus.publish(matchId, {
+      const wicketAlert = {
         type: 'wicket_alert',
         matchId,
         seq: ball.seq,
         title: `WICKET! ${match.team_a} vs ${match.team_b}`,
         body: `${ball.batter} (${ball.wicketType || 'out'}) off ${ball.bowler} — ${innAfter.battingTeam} ${innAfter.runs}/${innAfter.wickets} (${innAfter.overs})`,
         timestamp: ball.timestamp,
-      });
+      };
+      bus.publish(matchId, wicketAlert);
+      if (pushService?.isEnabled()) {
+        void pushService.sendWicketPush(matchId, wicketAlert).catch((err) => {
+          console.warn('[push:wicket]', err.message);
+        });
+      }
     }
 
     // 3. Score predictions if this over just completed (6 legal balls) or innings ended

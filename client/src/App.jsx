@@ -65,6 +65,40 @@ const TABS = [
 
 const NOTIF_PREF_KEY = 'krikbuzz_notif_enabled';
 
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = window.atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i += 1) {
+    out[i] = raw.charCodeAt(i);
+  }
+  return out;
+}
+
+function uint8ArraysEqual(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+
+async function ensureServiceWorkerReady(timeoutMs = 5000) {
+  if (!('serviceWorker' in navigator)) return null;
+  try {
+    let reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) {
+      reg = await navigator.serviceWorker.register('/sw.js');
+    }
+    const readyPromise = navigator.serviceWorker.ready;
+    const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(reg || null), timeoutMs));
+    return (await Promise.race([readyPromise, timeoutPromise])) || reg || null;
+  } catch {
+    return null;
+  }
+}
+
 function readNotifPref() {
   try {
     return (
@@ -104,47 +138,118 @@ export default function App() {
     }, kind === 'wicket' ? 6000 : 3500);
   }, []);
 
-  const showBrowserNotification = useCallback((title, body, tag) => {
-    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  const pushActiveRef = useRef(false);
+  const pushSyncInFlightRef = useRef(null);
+
+  const showBrowserNotification = useCallback(async (title, body, tag, { renotify = true } = {}) => {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') {
+      return { ok: false, reason: 'permission' };
+    }
     const options = {
       body,
       icon: `${window.location.origin}/icon-192.png`,
       badge: `${window.location.origin}/icon-192.png`,
       tag,
-      renotify: true,
-    };
-    const fallbackDirect = () => {
-      try {
-        // Direct Notification API works reliably on desktop browsers whenever tab is open/minimized
-        new Notification(title, {
-          body,
-          icon: `${window.location.origin}/icon-192.png`,
-          tag,
-        });
-      } catch (err) {
-        console.warn('[notif] direct Notification failed:', err);
-      }
+      renotify,
+      vibrate: [200, 100, 200],
+      data: { url: '/' },
     };
 
-    try {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker
-          .getRegistration()
-          .then((reg) => {
-            if (reg?.active && typeof reg.showNotification === 'function') {
-              return reg.showNotification(title, options);
-            }
-            fallbackDirect();
-            return undefined;
-          })
-          .catch(() => fallbackDirect());
-      } else {
-        fallbackDirect();
+    // Always prefer ServiceWorkerRegistration.showNotification() — required on Android browsers!
+    if ('serviceWorker' in navigator) {
+      try {
+        const reg = await ensureServiceWorkerReady(4000);
+        if (reg && typeof reg.showNotification === 'function') {
+          await reg.showNotification(title, options);
+          return { ok: true, via: 'sw' };
+        }
+      } catch (err) {
+        console.warn('[notif] SW showNotification failed:', err);
       }
-    } catch {
-      fallbackDirect();
+    }
+
+    // Fallback for desktop environments without an active SW
+    try {
+      new Notification(title, {
+        body,
+        icon: `${window.location.origin}/icon-192.png`,
+        tag,
+      });
+      return { ok: true, via: 'window' };
+    } catch (err) {
+      console.warn('[notif] direct Notification failed:', err);
+      return { ok: false, reason: err?.message || 'unsupported' };
     }
   }, []);
+
+  const syncWebPushSubscription = useCallback(
+    async ({ sendTest = false } = {}) => {
+      if (pushSyncInFlightRef.current) {
+        const existing = await pushSyncInFlightRef.current;
+        if (sendTest && existing?.ok && existing?.subJson) {
+          await api.sendTestPush(matchId, { endpoint: existing.subJson.endpoint, keys: existing.subJson.keys });
+        }
+        return existing;
+      }
+
+      const task = (async () => {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+          return { ok: false, reason: 'push-unsupported' };
+        }
+        const reg = await ensureServiceWorkerReady(6000);
+        if (!reg?.pushManager) {
+          return { ok: false, reason: 'sw-unavailable' };
+        }
+        const vapid = await api.getVapidPublicKey();
+        if (!vapid?.enabled || !vapid?.publicKey) {
+          return { ok: false, reason: 'server-vapid-disabled' };
+        }
+
+        const appServerKey = urlBase64ToUint8Array(vapid.publicKey);
+        let sub = await reg.pushManager.getSubscription();
+        if (sub?.options?.applicationServerKey) {
+          const existingKey = new Uint8Array(sub.options.applicationServerKey);
+          if (!uint8ArraysEqual(existingKey, appServerKey)) {
+            // Server VAPID keys rotated (e.g. fresh container) — re-subscribe automatically
+            try {
+              await sub.unsubscribe();
+            } catch {
+              // ignore
+            }
+            sub = null;
+          }
+        }
+
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: appServerKey,
+          });
+        }
+
+        const subJson = sub.toJSON();
+        await api.savePushSub(
+          matchId,
+          { endpoint: subJson.endpoint, keys: subJson.keys, scope: 'all' },
+          authState.token
+        );
+        pushActiveRef.current = true;
+
+        if (sendTest) {
+          await api.sendTestPush(matchId, { endpoint: subJson.endpoint, keys: subJson.keys });
+        }
+        return { ok: true, endpoint: subJson.endpoint, subJson };
+      })();
+
+      pushSyncInFlightRef.current = task;
+      try {
+        return await task;
+      } finally {
+        pushSyncInFlightRef.current = null;
+      }
+    },
+    [matchId, authState.token]
+  );
 
   const handleWicketAlert = useCallback(
     (alert) => {
@@ -156,26 +261,43 @@ export default function App() {
         enabledNow = false;
       }
       if (enabledNow && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        showBrowserNotification(
+        // When background Web Push is active and tab is hidden, let the server push fire without double-buzzing
+        if (pushActiveRef.current && typeof document !== 'undefined' && document.hidden) {
+          return;
+        }
+        const alertTag = `wicket-${alert.matchId || matchId}-${alert.seq}`;
+        void showBrowserNotification(
           alert.title || 'Krikbuzz Live Wicket!',
           alert.body,
-          `wicket-${alert.seq}`
+          alertTag,
+          { renotify: !pushActiveRef.current }
         );
       }
     },
-    [pushToast, showBrowserNotification]
+    [matchId, pushToast, showBrowserNotification]
   );
 
   // Sync mute/unmute preference immediately across all open browser tabs
   useEffect(() => {
     const onStorage = (e) => {
       if (e.key === NOTIF_PREF_KEY) {
-        setNotifEnabled(readNotifPref());
+        const enabled = readNotifPref();
+        setNotifEnabled(enabled);
+        if (!enabled) pushActiveRef.current = false;
       }
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, []);
+
+  // Keep real Web Push subscription synced on page load if user already opted in
+  useEffect(() => {
+    if (!notifEnabled) return;
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    syncWebPushSubscription({ sendTest: false }).catch((err) => {
+      console.warn('[push:sync]', err?.message || err);
+    });
+  }, [notifEnabled, syncWebPushSubscription]);
 
   const {
     status,
@@ -275,7 +397,7 @@ export default function App() {
 
   async function toggleNotifications() {
     if (typeof Notification === 'undefined') {
-      pushToast('Browser notifications are not supported here. In-app wicket alerts remain active.');
+      pushToast('This browser does not support OS notifications. Open in Chrome/Edge for outside-app alerts.', 'error');
       return;
     }
     if (notifEnabled) {
@@ -285,32 +407,79 @@ export default function App() {
         // ignore storage errors
       }
       setNotifEnabled(false);
-      pushToast('Desktop notifications turned OFF across all tabs (in-app alerts remain on).');
+      pushActiveRef.current = false;
+      // Unsubscribe server-side Web Push so closed-app alerts actually stop
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          const sub = await reg?.pushManager?.getSubscription();
+          if (sub) {
+            const endpoint = sub.endpoint;
+            await sub.unsubscribe().catch(() => {});
+            await api.unsubscribePush(endpoint).catch(() => {});
+          }
+        }
+      } catch {
+        // ignore unsubscribe cleanup failures
+      }
+      pushToast('Outside-app notifications turned OFF (in-app alerts remain on).');
       return;
     }
-    const perm = await Notification.requestPermission();
-    if (perm === 'granted') {
-      try {
-        localStorage.setItem(NOTIF_PREF_KEY, 'true');
-      } catch {
-        // ignore storage errors
-      }
-      setNotifEnabled(true);
-      pushToast('Wicket push alerts enabled!', 'info', 'Alerts On');
-      showBrowserNotification(
-        'Krikbuzz Live Alerts On',
-        'You will get notified whenever a wicket falls!',
-        'krikbuzz-test'
-      );
-      api.savePushSub(matchId, { endpoint: `browser-notif://${Date.now()}`, keys: {} }, authState.token).catch(() => {});
-    } else {
+
+    if (Notification.permission === 'denied') {
+      pushToast('Notifications are blocked for this site. Tap the lock/shield icon in the address bar → Allow Notifications.', 'error');
+      return;
+    }
+
+    let perm = Notification.permission;
+    if (perm !== 'granted') {
+      perm = await Notification.requestPermission();
+    }
+
+    if (perm !== 'granted') {
       try {
         localStorage.setItem(NOTIF_PREF_KEY, 'false');
       } catch {
         // ignore storage errors
       }
       setNotifEnabled(false);
-      pushToast('Notification permission denied by browser.', 'error');
+      pushToast('Notification permission was not granted. Allow it in your browser site settings.', 'error');
+      return;
+    }
+
+    try {
+      localStorage.setItem(NOTIF_PREF_KEY, 'true');
+    } catch {
+      // ignore storage errors
+    }
+    setNotifEnabled(true);
+
+    // 1. Try real server-side Web Push (works even when app/tab is closed!)
+    let pushSent = false;
+    try {
+      const pushRes = await syncWebPushSubscription({ sendTest: true });
+      if (pushRes.ok) {
+        pushSent = true;
+        pushToast('Background Web Push enabled! Sent a real test alert to your device.', 'info', 'Alerts On');
+      } else {
+        console.warn('[push:enable]', pushRes.reason);
+      }
+    } catch (err) {
+      console.warn('[push:enable]', err?.message || err);
+    }
+
+    // 2. Fallback to immediate Service Worker notification (Android-safe) if Web Push test wasn't sent
+    if (!pushSent) {
+      const localRes = await showBrowserNotification(
+        'Krikbuzz Live Alerts On',
+        'You will get notified whenever a wicket falls!',
+        'krikbuzz-test'
+      );
+      if (localRes.ok) {
+        pushToast('Wicket alerts enabled via browser notification.', 'info', 'Alerts On');
+      } else {
+        pushToast(`OS notification blocked (${localRes.reason}). Open in Chrome and check site/phone notification settings.`, 'error');
+      }
     }
   }
 

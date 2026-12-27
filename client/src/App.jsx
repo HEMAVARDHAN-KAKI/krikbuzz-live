@@ -14,6 +14,7 @@ import OverMomentumChart from './components/OverMomentumChart.jsx';
 import PlayerAvatar from './components/PlayerAvatar.jsx';
 import CountryMap from './components/CountryMap.jsx';
 import BrandLogo from './components/BrandLogo.jsx';
+import SquadsPanel from './components/SquadsPanel.jsx';
 
 const THEME_KEY = 'krikbuzz_theme';
 const THEMES = [
@@ -59,6 +60,7 @@ const TABS = [
   { id: 'chat', label: 'Fan Chat', icon: '💬' },
   { id: 'ask', label: 'Ask AI', icon: '🤖' },
   { id: 'summary', label: 'Scorecard', icon: '📊' },
+  { id: 'squads', label: 'Squads', icon: '👥' },
 ];
 
 const NOTIF_PREF_KEY = 'krikbuzz_notif_enabled';
@@ -713,6 +715,9 @@ export default function App() {
             )}
             {activeTab === 'summary' && (
               <InningsSummary summaries={summaries} scorecard={scorecard} />
+            )}
+            {activeTab === 'squads' && (
+              <SquadsPanel scorecard={scorecard} matchInfo={currentMatchInfo} />
             )}
           </div>
 

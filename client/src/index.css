@@ -2696,6 +2696,119 @@ button, input, select, textarea {
   box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.16);
 }
 
+/* =====================================================================
+   Full Squads (Playing XI + Bench/Reserves)
+   ===================================================================== */
+.squad-team-toggle {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.squad-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13.5px;
+}
+.squad-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 8px;
+}
+.squad-player-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.squad-player-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
+}
+.squad-player-card.is-bench {
+  opacity: 0.85;
+  border-style: dashed;
+}
+.squad-player-info {
+  min-width: 0;
+  flex: 1;
+}
+.squad-player-name-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.squad-player-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.squad-tag {
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.squad-tag.tag-c { background: #f59e0b; color: #0f172a; }
+.squad-tag.tag-vc { background: #38bdf8; color: #0f172a; }
+.squad-tag.tag-wk { background: #10b981; color: #0f172a; }
+.squad-player-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  flex-wrap: wrap;
+}
+.squad-role {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.16);
+  color: var(--text-muted);
+}
+.squad-role.role-bat { color: #38bdf8; background: rgba(56, 189, 248, 0.14); }
+.squad-role.role-bowl { color: #f87171; background: rgba(239, 68, 68, 0.14); }
+.squad-role.role-ar { color: #a78bfa; background: rgba(167, 139, 250, 0.14); }
+.squad-role.role-wk { color: #34d399; background: rgba(16, 185, 129, 0.14); }
+[data-theme="light"] .squad-role.role-bat { color: #0369a1; }
+[data-theme="light"] .squad-role.role-bowl { color: #b91c1c; }
+[data-theme="light"] .squad-role.role-ar { color: #6d28d9; }
+[data-theme="light"] .squad-role.role-wk { color: #047857; }
+.squad-live-stat {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+}
+.squad-live-stat.bowl {
+  color: #f87171;
+}
+[data-theme="light"] .squad-live-stat.bowl {
+  color: #b91c1c;
+}
+.team-dir-card.is-open {
+  grid-column: 1 / -1;
+  border: 2px solid #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+}
+.theme-women .team-dir-card.is-open {
+  border-color: #ec4899;
+  box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.22);
+}
+
 /* Respect accessibility reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

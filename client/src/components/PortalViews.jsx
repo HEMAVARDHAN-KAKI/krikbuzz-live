@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import CountryMap from './CountryMap.jsx';
 import PlayerAvatar from './PlayerAvatar.jsx';
 import { FORMAT_TABS, FORMAT_RANKINGS } from '../data/rankingsData.js';
+import { getSquad } from '../data/squadsData.js';
+import { SquadList } from './SquadsPanel.jsx';
 
 const NEWS_FILTERS = ['Top Headlines', 'Latest', 'Player\'s Life', 'Analysis'];
 
@@ -281,6 +283,7 @@ export function TeamsView({ matches, category, onOpenMatch }) {
           code,
           name,
           matchId: m.id,
+          scorecard: sc,
           category: m.category || 'men',
           players: inn?.batters || [],
           runs: inn?.runs || 0,
@@ -307,44 +310,77 @@ export function TeamsView({ matches, category, onOpenMatch }) {
       ];
 
   const teams = [...teamMap.values(), ...globalExtra];
+  const [expandedCode, setExpandedCode] = useState(() => teams[0]?.code || null);
 
   return (
     <section className="portal-section">
       <div className="portal-section-head">
         <div>
-          <h2 className="portal-heading">{category === 'women' ? "Women's" : "Men's"} Teams</h2>
-          <div className="card-sub">Circular country flags, franchise crests, and active match squads</div>
+          <h2 className="portal-heading">{category === 'women' ? "Women's" : "Men's"} Teams &amp; Full Squads</h2>
+          <div className="card-sub">Tap any team to inspect the complete Playing XI and Bench/Reserve squad</div>
         </div>
       </div>
+
       <div className="portal-grid">
-        {teams.map((t) => (
-          <div key={t.code} className="card portal-item-card">
-            <div className="card-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <CountryMap team={t.code} size={36} active={!t.extra} live={!t.extra} />
-                <div>
-                  <div style={{ fontWeight: 800, fontSize: 15 }}>{t.name}</div>
-                  <div className="card-sub">{t.code}{t.extra ? ' · Schedule Preview' : ` · ${t.runs}/${t.wickets} (${t.overs})`}</div>
+        {teams.map((t) => {
+          const fullSquad = getSquad(t.code);
+          const xiCount = fullSquad.filter((p) => p.playingXI).length;
+          const benchCount = fullSquad.filter((p) => !p.playingXI).length;
+          const isOpen = expandedCode === t.code;
+
+          return (
+            <div key={t.code} className={`card portal-item-card team-dir-card ${isOpen ? 'is-open' : ''}`}>
+              <div className="card-header">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <CountryMap team={t.code} size={36} active={!t.extra || isOpen} live={!t.extra} />
+                  <div>
+                    <div style={{ fontWeight: 800, fontSize: 15 }}>{t.name}</div>
+                    <div className="card-sub">
+                      {t.code} · {xiCount} XI + {benchCount} Bench
+                      {!t.extra ? ` · ${t.runs}/${t.wickets} (${t.overs})` : ''}
+                    </div>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  {t.matchId && (
+                    <button type="button" className="btn btn-sm" onClick={() => onOpenMatch(t.matchId)}>
+                      Live
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${isOpen ? 'btn-primary' : ''}`}
+                    onClick={() => setExpandedCode(isOpen ? null : t.code)}
+                    aria-expanded={isOpen}
+                  >
+                    {isOpen ? 'Hide Squad' : `Squad (${fullSquad.length})`}
+                  </button>
                 </div>
               </div>
-              {t.matchId && (
-                <button type="button" className="btn btn-sm" onClick={() => onOpenMatch(t.matchId)}>
-                  View Live
-                </button>
+
+              {!isOpen && fullSquad.length > 0 && (
+                <div className="team-squad-strip">
+                  {fullSquad.slice(0, 4).map((p) => (
+                    <div key={p.name} className="squad-pill">
+                      <PlayerAvatar name={p.name} team={t.code} role={p.role === 'BOWL' ? 'bowler' : 'batter'} gender={category} size={24} />
+                      <span>{p.name}</span>
+                    </div>
+                  ))}
+                  {fullSquad.length > 4 && <span className="chip">+{fullSquad.length - 4} more</span>}
+                </div>
+              )}
+
+              {isOpen && (
+                <SquadList
+                  teamCode={t.code}
+                  teamName={t.name}
+                  category={category}
+                  scorecard={t.scorecard}
+                />
               )}
             </div>
-            {t.players && t.players.length > 0 && (
-              <div className="team-squad-strip">
-                {t.players.slice(0, 4).map((p) => (
-                  <div key={p.name} className="squad-pill">
-                    <PlayerAvatar name={p.name} team={t.code} role="batter" gender={category} size={26} out={p.out} />
-                    <span>{p.name}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

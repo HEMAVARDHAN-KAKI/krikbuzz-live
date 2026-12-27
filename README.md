@@ -210,7 +210,7 @@ flowchart LR
 | **M5** | Fan chat + rate limit + AI mod | ✅ | Realtime WS broadcast, 5 msgs / 10s sliding window (`429`), rule + LLM abuse block (`422`) |
 | **M6** | Grounded AI commentary & Q&A | ✅ | Non-blocking 1-line ball commentary (20s `429` backoff), pre-LLM scope gate, numeric post-check |
 | **M7** | Product quality & accessibility | ✅ | Responsive mobile-first UI, loading/empty/error states, keyboard tabs, `aria-live`, reduced-motion |
-| **G1** | Multi-instance WS via Redis | ⚠️ Code Ready | `server/bus.js`, `Dockerfile`, `docker-compose.yml`, `nginx/nginx.conf` (not run locally; no Docker) |
+| **G1** | Multi-instance WS via Redis | ✅ | Verified live across `api-1` & `api-2` with Redis 8.12.2 (`tests/test-redis-scale.js`): 5/5 cross-instance balls in order (max `8 ms`), cross-instance chat, reconnect replay `[3,4,5,6]`; Docker Compose (`nginx`) also included |
 | **G2** | AI innings summary (3 highlights) | ✅ | Auto-generated & persisted in `innings_summaries` when an innings finishes |
 | **Bonus 1** | Wicket push notifications | ✅ | Server-side VAPID `web-push` (`urgency: high`) + Android-safe SW `showNotification` + `notificationclick` |
 | **Bonus 2** | Offline PWA scorecard | ✅ | `manifest.webmanifest`, `sw.js` (`v31`), PNG icons, `localStorage` scorecard snapshot + offline banner |
@@ -229,6 +229,7 @@ Verified against the live running server:
 | **50-Client WebSocket Load Test (`npm run loadtest`)** | **250 / 250 balls delivered** · **0 missing** · **0 out-of-order** |
 | **Live Fan-Out Latency (50 concurrent clients)** | **p50: `1 ms`** · **p95: `5 ms`** · **max: `6 ms`** *(requirement: `< 1,000 ms`)* |
 | **Live Render WS Replay Smoke Test** | `wss://.../ws?matchId=demo&since=35` → `[36, 37, 38, 39]` in order |
+| **G1 Redis 2-Instance Test (`npm run test:redis`)** | **`api-1 → Redis 8.12.2 → api-2`**: **5 / 5 balls in order, max `8 ms`**, cross-instance chat & reconnect replay `[3, 4, 5, 6]` verified |
 
 ---
 
@@ -273,7 +274,8 @@ Open **http://localhost:3001**
 ```bash
 npm test              # Unit tests: overs/CRR math, locking, scoring, auth, rate limit, AI guardrails
 npm run test:contract # End-to-end HTTP + WS contract suite (all routes, 403/409/422/429, replay order)
-npm run test:all      # Run both suites
+npm run test:redis    # G1 live test: 2 API instances + Redis Pub/Sub cross-instance WS fan-out
+npm run test:all      # Run unit + contract suites
 npm run loadtest      # 50 concurrent WS clients benchmark (<1s fan-out & 0 missed balls)
 ```
 
@@ -315,7 +317,7 @@ krikbuzz-live/
 │                           # SquadsPanel, PlayerAvatar, CountryMap, PortalViews,
 │                           # PlayerStatsModal, OverMomentumChart, EventOverlay
 ├── docs/screenshots/       # Verified live UI captures shown in this README
-├── tests/                  # unit.test.js, contract.test.js, loadtest-ws.js
+├── tests/                  # unit.test.js, contract.test.js, loadtest-ws.js, test-redis-scale.js
 ├── Dockerfile              # node:22-alpine container build for Render
 ├── docker-compose.yml      # Redis + api-1 + api-2 + Nginx (G1)
 ├── render.yaml             # Render Blueprint config

@@ -131,97 +131,87 @@ export function createDb(customPath) {
   // Idempotent migration for existing databases created before `category` existed
   const matchCols = sql.prepare('PRAGMA table_info(matches)').all();
   if (!matchCols.some((c) => c.name === 'category')) {
-    sql.exec("ALTER TABLE matches ADD COLUMN category TEXT NOT NULL DEFAULT 'men';");
+    try {
+      sql.exec("ALTER TABLE matches ADD COLUMN category TEXT NOT NULL DEFAULT 'men';");
+    } catch (err) {
+      if (!/duplicate column/i.test(err.message)) throw err;
+    }
   }
 
   function seed() {
     const now = new Date().toISOString();
-    const existingAdmin = sql.prepare('SELECT id FROM users WHERE email = ?').get(config.adminEmail);
-    if (!existingAdmin) {
-      sql.prepare(
-        'INSERT INTO users (id, email, password_hash, name, role, created_at) VALUES (?, ?, ?, ?, ?, ?)'
-      ).run(crypto.randomUUID(), config.adminEmail, hashPassword(config.adminPassword), config.adminName, 'admin', now);
-    }
+    sql.prepare(
+      'INSERT OR IGNORE INTO users (id, email, password_hash, name, role, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+    ).run(crypto.randomUUID(), config.adminEmail, hashPassword(config.adminPassword), config.adminName, 'admin', now);
 
-    const demoMatch = sql.prepare('SELECT id FROM matches WHERE id = ?').get(config.demoMatchId);
-    if (!demoMatch) {
-      sql.prepare(
-        `INSERT INTO matches (id, title, team_a, team_a_name, team_b, team_b_name, venue, format, overs_limit, status, cycle, cycle_start_seq, is_demo, category, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'live', 1, 0, 1, 'men', ?, ?)`
-      ).run(
-        config.demoMatchId,
-        'IND vs AUS · Live T5 Blitz',
-        'IND',
-        'India',
-        'AUS',
-        'Australia',
-        'Wankhede Stadium, Mumbai',
-        'T5 Blitz (Demo)',
-        5,
-        now,
-        now
-      );
-    }
+    const insertMatch = sql.prepare(
+      `INSERT OR IGNORE INTO matches (id, title, team_a, team_a_name, team_b, team_b_name, venue, format, overs_limit, status, cycle, cycle_start_seq, is_demo, category, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'live', 1, 0, ?, ?, ?, ?)`
+    );
 
-    const secondMatch = sql.prepare('SELECT id FROM matches WHERE id = ?').get('mumbai-chennai');
-    if (!secondMatch) {
-      sql.prepare(
-        `INSERT INTO matches (id, title, team_a, team_a_name, team_b, team_b_name, venue, format, overs_limit, status, cycle, cycle_start_seq, is_demo, category, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'live', 1, 0, 0, 'men', ?, ?)`
-      ).run(
-        'mumbai-chennai',
-        'MI vs CSK · Rivalry Classic',
-        'MI',
-        'Mumbai',
-        'CSK',
-        'Chennai',
-        'M. A. Chidambaram Stadium, Chennai',
-        'T6 Showcase',
-        6,
-        now,
-        now
-      );
-    }
+    insertMatch.run(
+      config.demoMatchId,
+      'IND vs AUS · Live T5 Blitz',
+      'IND',
+      'India',
+      'AUS',
+      'Australia',
+      'Wankhede Stadium, Mumbai',
+      'T5 Blitz (Demo)',
+      5,
+      1,
+      'men',
+      now,
+      now
+    );
 
-    const womenLiveMatch = sql.prepare('SELECT id FROM matches WHERE id = ?').get('ind-w-aus-w');
-    if (!womenLiveMatch) {
-      sql.prepare(
-        `INSERT INTO matches (id, title, team_a, team_a_name, team_b, team_b_name, venue, format, overs_limit, status, cycle, cycle_start_seq, is_demo, category, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'live', 1, 0, 1, 'women', ?, ?)`
-      ).run(
-        'ind-w-aus-w',
-        'IND-W vs AUS-W · Live T5 Blitz',
-        'IND-W',
-        'India Women',
-        'AUS-W',
-        'Australia Women',
-        'DY Patil Stadium, Navi Mumbai',
-        "Women's T5 Live",
-        5,
-        now,
-        now
-      );
-    }
+    insertMatch.run(
+      'mumbai-chennai',
+      'MI vs CSK · Rivalry Classic',
+      'MI',
+      'Mumbai',
+      'CSK',
+      'Chennai',
+      'M. A. Chidambaram Stadium, Chennai',
+      'T6 Showcase',
+      6,
+      0,
+      'men',
+      now,
+      now
+    );
 
-    const womenClassicMatch = sql.prepare('SELECT id FROM matches WHERE id = ?').get('mi-w-rcb-w');
-    if (!womenClassicMatch) {
-      sql.prepare(
-        `INSERT INTO matches (id, title, team_a, team_a_name, team_b, team_b_name, venue, format, overs_limit, status, cycle, cycle_start_seq, is_demo, category, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'live', 1, 0, 0, 'women', ?, ?)`
-      ).run(
-        'mi-w-rcb-w',
-        'MI-W vs RCB-W · WPL Classic',
-        'MI-W',
-        'Mumbai Women',
-        'RCB-W',
-        'Bengaluru Women',
-        'M. Chinnaswamy Stadium, Bengaluru',
-        'WPL T6 Showcase',
-        6,
-        now,
-        now
-      );
-    }
+    insertMatch.run(
+      'ind-w-aus-w',
+      'IND-W vs AUS-W · Live T5 Blitz',
+      'IND-W',
+      'India Women',
+      'AUS-W',
+      'Australia Women',
+      'DY Patil Stadium, Navi Mumbai',
+      "Women's T5 Live",
+      5,
+      1,
+      'women',
+      now,
+      now
+    );
+
+    insertMatch.run(
+      'mi-w-rcb-w',
+      'MI-W vs RCB-W · WPL Classic',
+      'MI-W',
+      'Mumbai Women',
+      'RCB-W',
+      'Bengaluru Women',
+      'M. Chinnaswamy Stadium, Bengaluru',
+      'WPL T6 Showcase',
+      6,
+      0,
+      'women',
+      now,
+      now
+    );
   }
 
   seed();

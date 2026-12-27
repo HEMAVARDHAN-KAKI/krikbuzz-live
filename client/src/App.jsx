@@ -16,7 +16,7 @@ import CountryMap from './components/CountryMap.jsx';
 import BrandLogo from './components/BrandLogo.jsx';
 import SquadsPanel from './components/SquadsPanel.jsx';
 
-const THEME_KEY = 'krikbuzz_theme';
+const THEME_KEY = 'krikbuzz_theme_v2';
 const THEMES = [
   { id: 'dark', label: 'Dark', icon: '🌙' },
   { id: 'light', label: 'Light', icon: '☀️' },
@@ -117,12 +117,32 @@ export default function App() {
         typeof Notification !== 'undefined' &&
         Notification.permission === 'granted'
       ) {
+        const title = alert.title || 'Krikbuzz Live Wicket!';
+        const options = {
+          body: alert.body,
+          icon: '/icon-192.png',
+          badge: '/icon-192.png',
+          tag: `wicket-${alert.seq}`,
+          renotify: true,
+        };
         try {
-          new Notification(alert.title || 'Krikbuzz Live Wicket!', {
-            body: alert.body,
-            icon: '/icon-192.png',
-            tag: `wicket-${alert.seq}`,
-          });
+          // Prefer ServiceWorkerRegistration.showNotification (works in background/mobile tabs too)
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker
+              .getRegistration()
+              .then((reg) => {
+                if (reg && typeof reg.showNotification === 'function') {
+                  return reg.showNotification(title, options);
+                }
+                new Notification(title, options);
+                return undefined;
+              })
+              .catch(() => {
+                try { new Notification(title, options); } catch { /* ignore */ }
+              });
+          } else {
+            new Notification(title, options);
+          }
         } catch {
           // ignore notification API errors in restricted contexts
         }
@@ -392,10 +412,10 @@ export default function App() {
             type="button"
             className={`btn btn-sm btn-icon ${notifEnabled ? 'active' : ''}`}
             onClick={toggleNotifications}
-            aria-label={notifEnabled ? 'Mute wicket alerts' : 'Enable wicket alerts'}
-            title="Wicket notifications"
+            aria-label={notifEnabled ? 'Turn off outside-app wicket alerts' : 'Turn on outside-app wicket alerts'}
+            title={notifEnabled ? 'Desktop wicket alerts ON (click to mute)' : 'Desktop wicket alerts OFF (click to enable)'}
           >
-            {notifEnabled ? '🔔' : '🔕'}
+            <span>{notifEnabled ? '🔔 Alerts On' : '🔕 Alerts Off'}</span>
           </button>
 
           {authState.user ? (

@@ -104,6 +104,37 @@ export default function App() {
     }, kind === 'wicket' ? 6000 : 3500);
   }, []);
 
+  const showBrowserNotification = useCallback((title, body, tag) => {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    const options = {
+      body,
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      tag,
+      renotify: true,
+    };
+    try {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker
+          .getRegistration()
+          .then((reg) => {
+            if (reg && typeof reg.showNotification === 'function') {
+              return reg.showNotification(title, options);
+            }
+            new Notification(title, options);
+            return undefined;
+          })
+          .catch(() => {
+            try { new Notification(title, options); } catch { /* ignore */ }
+          });
+      } else {
+        new Notification(title, options);
+      }
+    } catch {
+      // ignore notification API errors in restricted contexts
+    }
+  }, []);
+
   const handleWicketAlert = useCallback(
     (alert) => {
       pushToast(alert.body, 'wicket', alert.title || 'WICKET!');
@@ -113,44 +144,15 @@ export default function App() {
       } catch {
         enabledNow = false;
       }
-      if (
-        enabledNow &&
-        notifEnabled &&
-        typeof Notification !== 'undefined' &&
-        Notification.permission === 'granted'
-      ) {
-        const title = alert.title || 'Krikbuzz Live Wicket!';
-        const options = {
-          body: alert.body,
-          icon: '/icon-192.png',
-          badge: '/icon-192.png',
-          tag: `wicket-${alert.seq}`,
-          renotify: true,
-        };
-        try {
-          // Prefer ServiceWorkerRegistration.showNotification (works in background/mobile tabs too)
-          if ('serviceWorker' in navigator) {
-            navigator.serviceWorker
-              .getRegistration()
-              .then((reg) => {
-                if (reg && typeof reg.showNotification === 'function') {
-                  return reg.showNotification(title, options);
-                }
-                new Notification(title, options);
-                return undefined;
-              })
-              .catch(() => {
-                try { new Notification(title, options); } catch { /* ignore */ }
-              });
-          } else {
-            new Notification(title, options);
-          }
-        } catch {
-          // ignore notification API errors in restricted contexts
-        }
+      if (enabledNow && notifEnabled) {
+        showBrowserNotification(
+          alert.title || 'Krikbuzz Live Wicket!',
+          alert.body,
+          `wicket-${alert.seq}`
+        );
       }
     },
-    [notifEnabled, pushToast]
+    [notifEnabled, pushToast, showBrowserNotification]
   );
 
   // Sync mute/unmute preference immediately across all open browser tabs
@@ -284,6 +286,11 @@ export default function App() {
       }
       setNotifEnabled(true);
       pushToast('Wicket push alerts enabled!', 'info', 'Alerts On');
+      showBrowserNotification(
+        'Krikbuzz Live Alerts On',
+        'You will get notified whenever a wicket falls!',
+        'krikbuzz-test'
+      );
       api.savePushSub(matchId, { endpoint: `browser-notif://${Date.now()}`, keys: {} }, authState.token).catch(() => {});
     } else {
       try {

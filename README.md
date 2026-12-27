@@ -43,8 +43,46 @@ npm start
 Open **http://localhost:3001**
 
 - **Demo match (`id: demo`)** runs automatically every `2.5s` (`SIM_INTERVAL_MS=2500`, ≤ 3s requirement) and loops forever while keeping `seq` strictly monotonic!
-- **Seeded Admin account**: `admin@krikbuzz.live` / `Admin@123!` (configurable via `.env`).
+- **Admin login**: `admin@krikbuzz.live` / `Admin@123!` (configurable via `.env`).
 - **Fan accounts**: Sign up directly in the UI or via `POST /api/auth/signup` (server strictly ignores any client-supplied `role`).
+- **Architecture deep-dive**: See [ARCHITECTURE.md](./ARCHITECTURE.md) for Mermaid diagrams, ER data model, replay protocol, trade-offs, and 100k-fan scaling plan.
+
+## Feature Status
+
+| Requirement | Status | Notes |
+| --- | --- | --- |
+| **M1** Auth & roles (`fan` / `admin`) | ✅ Implemented & tested | `scrypt` hashing, HS256 JWT, server-enforced DB role lookup |
+| **M2** Sequenced live feed & scorecard | ✅ Implemented & tested | Atomic monotonic `seq`, legal-balls-only overs & CRR, looping `demo` (2.5s) + `ind-w-aus-w` |
+| **M3** Realtime WS + reconnect replay | ✅ Implemented & load-tested | Replay-before-live buffer (`0` missed, `0` out-of-order, 50-client max `6 ms` live) |
+| **M4** Predictions & live leaderboard | ✅ Implemented & tested | Buckets `0-5`/`6-10`/`11+`, locked on start (`409`), unique (`409`), 10 exact / 3 adjacent |
+| **M5** Fan chat + rate limit + moderation | ✅ Implemented & tested | Realtime WS, 5 msgs / 10 s (`429`), rule + optional LLM moderation (`422`) |
+| **M6** Grounded AI commentary & Q&A | ✅ Implemented & live | Gemini (`gemini-3.5-flash-lite`) + anti-hallucination guardrails + `429` deterministic fallback |
+| **M7** Product quality & accessibility | ✅ Implemented | Mobile-first responsive UI, loading/empty/error states, keyboard tabs, `aria-live`, reduced-motion |
+| **G1** Multi-instance WS via Redis | ⚠️ Code ready | `server/bus.js`, `Dockerfile`, `docker-compose.yml`, `nginx/nginx.conf` (not run locally; no Docker) |
+| **G2** AI innings summary (3 highlights) | ✅ Implemented | Auto-generated & persisted when an innings completes |
+| **Bonus** Wicket push notifications | ✅ Implemented (browser) | Opt-in Web `Notification` API (persisted & cross-tab synced) + in-app alerts |
+| **Bonus** Offline PWA scorecard | ✅ Implemented | `manifest.webmanifest`, `sw.js`, PNG icons, `localStorage` snapshot |
+| **Bonus** Voice "Ask the match" | ✅ Implemented | Web Speech API mic input + read-aloud toggle |
+| **Extras** CREX-style UI & Format Rankings | ✅ Implemented | Odometer digits, SIX/FOUR/WICKET bursts, animated Men's/Women's avatars, circular flags, T20/ODI/WTC/BBL/SA20 rankings, News, Search |
+
+> **Transparency note:** Live scores, `Stats Corner`, `Ask the Match`, `Featured News`, and *Live Krikbuzz Match Feed Ratings* are computed live from SQLite. Format ranking snapshots (`T20`/`ODI`/`WTC`/`BBL`/`SA20`) and upcoming countdown fixtures are explicitly labeled in the UI as illustrative reference snapshots / previews.
+
+## Test Logins & Verification
+
+| Role | Email | Password | Permissions |
+| --- | --- | --- | --- |
+| **Admin** | `admin@krikbuzz.live` | `Admin@123!` | All fan actions + `POST /api/matches/:id/simulate` (ball / over / reset) |
+| **Fan** | Sign up via UI or `POST /api/auth/signup` | Any 6+ chars | Predictions, chat, Ask AI (`simulate` returns HTTP `403`) |
+
+Latest live verification results on `http://localhost:3001`:
+- **Unit + Contract E2E (`npm run test:all`)**: **10 / 10 passed**
+- **50-client live WS load test (`TARGET_URL=http://localhost:3001 npm run loadtest`)**: **250 / 250 delivered**, **0 missing**, **0 out-of-order**, **p50 `1 ms` / p95 `5 ms` / max `6 ms`**
+
+## AI Usage Log
+
+- **Development assistance**: Built iteratively with Antigravity AI coding assistant (architecture, Express/`ws`/SQLite backend, React PWA frontend, CREX-inspired SVG animations/avatars/flags, tests, and docs).
+- **Runtime LLM in app**: Google **Gemini** (`gemini-3.5-flash-lite` via REST API, configured via `GEMINI_API_KEY` in gitignored `.env`) for non-blocking ball-by-ball commentary, grounded `Ask the Match` Q&A, subtle chat moderation, and innings summaries — with deterministic fallbacks and anti-hallucination numeric checks.
+- **No secrets committed**: `.env` and `data/*.db` are strictly gitignored; only `.env.example` is tracked.
 
 ## Required API Contract
 

@@ -41,7 +41,7 @@ function buildPlayerStats({ player, formatId, isBowler, category, matches = [] }
   // Format-specific illustrative profile metrics (clearly labeled in UI)
   const isTest = formatId === 'WTC';
   const isOdi = formatId === 'ODI';
-  const isLeague = formatId === 'BBL' || formatId === 'SA20';
+  const isLeague = formatId === 'BBL' || formatId === 'SA20' || formatId === 'IPL';
 
   if (isBowler) {
     const matchesCount = isLeague ? 8 + (h % 5) : isTest ? 24 + (h % 45) : isOdi ? 42 + (h % 65) : 36 + (h % 55);
@@ -168,7 +168,7 @@ export default function PlayerStatsModal({
               <CountryMap team={player.team} size={24} active />
               <span>{player.team}</span>
               <span className="player-modal-rating tabular">
-                {formatId === 'BBL' || formatId === 'SA20'
+                {formatId === 'BBL' || formatId === 'SA20' || formatId === 'IPL'
                   ? `${player.rating} ${isBowler ? 'wkts' : 'runs'}`
                   : `Rating ${player.rating}`}
               </span>

@@ -9,6 +9,16 @@ const TEAM_COLORS = {
   'MI-W': { jersey: '#0284c7', jerseyDark: '#075985', accent: '#f472b6', helmet: '#0369a1', cap: '#0c4a6e', trim: '#f9a8d4' },
   CSK: { jersey: '#facc15', jerseyDark: '#ca8a04', accent: '#1d4ed8', helmet: '#1d4ed8', cap: '#ca8a04', trim: '#fef08a' },
   'RCB-W': { jersey: '#dc2626', jerseyDark: '#7f1d1d', accent: '#facc15', helmet: '#991b1b', cap: '#1e293b', trim: '#fca5a5' },
+  RCB: { jersey: '#dc2626', jerseyDark: '#7f1d1d', accent: '#facc15', helmet: '#991b1b', cap: '#1e293b', trim: '#fca5a5' },
+  KKR: { jersey: '#581c87', jerseyDark: '#3b0764', accent: '#facc15', helmet: '#4c1d95', cap: '#3b0764', trim: '#fde047' },
+  SRH: { jersey: '#ea580c', jerseyDark: '#9a3412', accent: '#111827', helmet: '#c2410c', cap: '#111827', trim: '#fdba74' },
+  RR:  { jersey: '#ec4899', jerseyDark: '#9d174d', accent: '#1d4ed8', helmet: '#be185d', cap: '#1e3a8a', trim: '#f9a8d4' },
+  DC:  { jersey: '#1d4ed8', jerseyDark: '#1e3a8a', accent: '#ef4444', helmet: '#1e40af', cap: '#dc2626', trim: '#93c5fd' },
+  PBKS:{ jersey: '#dc2626', jerseyDark: '#991b1b', accent: '#e2e8f0', helmet: '#991b1b', cap: '#b91c1c', trim: '#fca5a5' },
+  LSG: { jersey: '#0284c7', jerseyDark: '#075985', accent: '#f97316', helmet: '#0369a1', cap: '#0c4a6e', trim: '#7dd3fc' },
+  GT:  { jersey: '#0f172a', jerseyDark: '#020617', accent: '#facc15', helmet: '#1e293b', cap: '#0f172a', trim: '#fde047' },
+  UPW: { jersey: '#7e22ce', jerseyDark: '#581c87', accent: '#facc15', helmet: '#6b21a8', cap: '#581c87', trim: '#fde047' },
+  GG:  { jersey: '#ea580c', jerseyDark: '#9a3412', accent: '#facc15', helmet: '#c2410c', cap: '#b45309', trim: '#fde047' },
 };
 
 const SKIN_TONES = ['#d6a37a', '#c68b59', '#b07246', '#e2b690', '#9c633b', '#e8c4a0'];

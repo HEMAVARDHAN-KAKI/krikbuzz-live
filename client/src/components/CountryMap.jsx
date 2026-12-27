@@ -212,6 +212,16 @@ const FLAG_META = {
   JSK: { country: 'Joburg SK', city: 'Johannesburg', render: () => <ClubCrestCircle bg="#EAB308" ring="#1E3A8A" accent="#CA8A04" label="JSK" textColor="#1E3A8A" /> },
   MICT:{ country: 'MI Cape Town', city: 'Cape Town', render: () => <ClubCrestCircle bg="#004BA0" ring="#FACC15" accent="#00316E" label="MICT" /> },
   PR:  { country: 'Paarl Royals', city: 'Paarl', render: () => <ClubCrestCircle bg="#DB2777" ring="#38BDF8" accent="#1E3A8A" label="PR" /> },
+  // IPL & WPL circular franchise crests
+  KKR:  { country: 'Kolkata Knight Riders', city: 'Kolkata', render: () => <ClubCrestCircle bg="#3B0764" ring="#FACC15" accent="#581C87" label="KKR" textColor="#FDE047" /> },
+  SRH:  { country: 'Sunrisers Hyderabad', city: 'Hyderabad', render: () => <ClubCrestCircle bg="#EA580C" ring="#111827" accent="#9A3412" label="SRH" /> },
+  RR:   { country: 'Rajasthan Royals', city: 'Jaipur', render: () => <ClubCrestCircle bg="#EC4899" ring="#1D4ED8" accent="#BE185D" label="RR" /> },
+  DC:   { country: 'Delhi Capitals', city: 'Delhi', render: () => <ClubCrestCircle bg="#1D4ED8" ring="#EF4444" accent="#1E3A8A" label="DC" /> },
+  PBKS: { country: 'Punjab Kings', city: 'Mohali', render: () => <ClubCrestCircle bg="#DC2626" ring="#E2E8F0" accent="#991B1B" label="PBKS" /> },
+  LSG:  { country: 'Lucknow Super Giants', city: 'Lucknow', render: () => <ClubCrestCircle bg="#0284C7" ring="#F97316" accent="#0C4A6E" label="LSG" /> },
+  GT:   { country: 'Gujarat Titans', city: 'Ahmedabad', render: () => <ClubCrestCircle bg="#0F172A" ring="#FACC15" accent="#1E3A8A" label="GT" textColor="#FDE047" /> },
+  UPW:  { country: 'UP Warriorz', city: 'Lucknow', render: () => <ClubCrestCircle bg="#7E22CE" ring="#FACC15" accent="#581C87" label="UPW" textColor="#FDE047" /> },
+  GG:   { country: 'Gujarat Giants', city: 'Ahmedabad', render: () => <ClubCrestCircle bg="#EA580C" ring="#FACC15" accent="#B45309" label="GG" /> },
 };
 
 function resolveFlag(teamCode = '') {

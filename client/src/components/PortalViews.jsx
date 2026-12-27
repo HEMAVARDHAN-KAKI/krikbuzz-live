@@ -60,6 +60,42 @@ export function buildMatchNews(matches = []) {
 
 export const UPCOMING_FIXTURES = [
   {
+    id: 'up-10',
+    category: 'men',
+    league: 'IPL',
+    format: 'IPL · Match 1',
+    venue: 'Eden Gardens, Kolkata',
+    teamA: 'KKR',
+    teamAName: 'Kolkata Knight Riders',
+    teamB: 'RCB',
+    teamBName: 'Royal Challengers Bengaluru',
+    offsetSeconds: 3 * 3600 + 30 * 60,
+  },
+  {
+    id: 'up-11',
+    category: 'men',
+    league: 'IPL',
+    format: 'IPL · Match 2',
+    venue: 'M. A. Chidambaram Stadium, Chennai',
+    teamA: 'CSK',
+    teamAName: 'Chennai Super Kings',
+    teamB: 'MI',
+    teamBName: 'Mumbai Indians',
+    offsetSeconds: 7 * 3600 + 20 * 60,
+  },
+  {
+    id: 'up-12',
+    category: 'women',
+    league: 'IPL',
+    format: 'WPL · Match 1',
+    venue: 'M. Chinnaswamy Stadium, Bengaluru',
+    teamA: 'RCB-W',
+    teamAName: 'Royal Challengers Bengaluru W',
+    teamB: 'MI-W',
+    teamBName: 'Mumbai Indians W',
+    offsetSeconds: 2 * 3600 + 45 * 60,
+  },
+  {
     id: 'up-1',
     category: 'men',
     league: 'T20',
@@ -422,7 +458,7 @@ export function FixturesView({ matches, category, tickSeconds, onOpenMatch }) {
             className={`format-pill ${formatFilter === f.id ? 'active' : ''}`}
             onClick={() => setFormatFilter(f.id)}
           >
-            {category === 'women' && f.id === 'BBL' ? 'WBBL' : f.label}
+            {category === 'women' && f.id === 'BBL' ? 'WBBL' : category === 'women' && f.id === 'IPL' ? 'WPL' : f.label}
           </button>
         ))}
       </div>
@@ -650,6 +686,8 @@ export function RankingsView({ matches, category }) {
   const displayTitle =
     category === 'women' && formatId === 'BBL'
       ? "WBBL (Women's Big Bash)"
+      : category === 'women' && formatId === 'IPL'
+      ? "WPL (Women's Premier League)"
       : category === 'women' && formatId === 'SA20'
       ? "Women's Franchise T20 / WPL"
       : `${category === 'women' ? "Women's" : "Men's"} ${formatMeta.full}`;
@@ -667,7 +705,12 @@ export function RankingsView({ matches, category }) {
       {/* Primary Format Switcher: T20 / ODI / WTC / BBL / SA20 */}
       <div className="format-pills" role="tablist" aria-label="Cricket formats">
         {FORMAT_TABS.map((f) => {
-          const lbl = category === 'women' && f.id === 'BBL' ? 'WBBL' : f.label;
+          const lbl =
+            category === 'women' && f.id === 'BBL'
+              ? 'WBBL'
+              : category === 'women' && f.id === 'IPL'
+              ? 'WPL'
+              : f.label;
           return (
             <button
               key={f.id}
@@ -860,7 +903,13 @@ export function RankingsView({ matches, category }) {
         <PlayerStatsModal
           player={selectedPlayer}
           formatId={formatId}
-          formatLabel={category === 'women' && formatId === 'BBL' ? 'WBBL' : formatMeta.label}
+          formatLabel={
+            category === 'women' && formatId === 'BBL'
+              ? 'WBBL'
+              : category === 'women' && formatId === 'IPL'
+              ? 'WPL'
+              : formatMeta.label
+          }
           subTab={subTab}
           category={category}
           matches={matches}

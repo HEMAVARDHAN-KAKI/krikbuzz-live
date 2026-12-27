@@ -2954,6 +2954,8 @@ button, input, select, textarea {
    2-Row Broadcast Header: Row 1 (Brand + Controls), Row 2 (Nav Bar)
    ===================================================================== */
 .topbar {
+  position: relative;
+  z-index: 40;
   display: grid;
   grid-template-columns: auto 1fr;
   grid-template-areas:
@@ -3121,6 +3123,104 @@ button, input, select, textarea {
   .topbar-actions {
     justify-content: flex-start;
   }
+}
+
+/* Compact Header Dropdown Menus (Theme Symbol + Account/Logout) */
+.header-menu-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.theme-symbol-btn {
+  min-width: 34px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 15px;
+  line-height: 1;
+}
+.account-pill-btn {
+  cursor: pointer;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.account-pill-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-3);
+}
+.caret-sm {
+  font-size: 10px;
+  opacity: 0.75;
+  margin-left: 3px;
+}
+.header-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 156px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+  z-index: 980;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: tabPanelEnter 0.16s ease-out;
+}
+.header-menu-info {
+  padding: 6px 9px 4px;
+}
+.header-menu-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+.header-menu-email {
+  font-size: 11px;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+.header-menu-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 2px;
+}
+.header-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s ease;
+}
+.header-menu-item:hover {
+  background: var(--surface-2);
+}
+.header-menu-item.active {
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--accent);
+}
+.header-menu-item.danger {
+  color: #ef4444;
+}
+.header-menu-item.danger:hover {
+  background: rgba(239, 68, 68, 0.12);
+}
+.menu-check {
+  margin-left: auto;
+  font-weight: 900;
 }
 
 /* Respect accessibility reduced-motion preference */

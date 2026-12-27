@@ -86,6 +86,8 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('feed');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [tickSeconds, setTickSeconds] = useState(0);
   const [authState, setAuthState] = useState(() => getStoredAuth());
   const [showAuth, setShowAuth] = useState(false);
@@ -218,6 +220,29 @@ export default function App() {
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, []);
+
+  // Close header dropdown menus on Escape or outside click
+  useEffect(() => {
+    if (!themeMenuOpen && !accountMenuOpen) return undefined;
+    const onDocClick = (e) => {
+      if (!e.target.closest?.('.header-menu-wrap')) {
+        setThemeMenuOpen(false);
+        setAccountMenuOpen(false);
+      }
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setThemeMenuOpen(false);
+        setAccountMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [themeMenuOpen, accountMenuOpen]);
 
   // Verify stored token on startup
   useEffect(() => {
@@ -385,22 +410,42 @@ export default function App() {
             <span className="mobile-hide-label">Search</span>
           </button>
 
-          <div className="theme-dropdown-wrap">
-            <label htmlFor="theme-select" className="sr-only">Appearance theme</label>
-            <select
-              id="theme-select"
-              className="theme-select"
-              value={theme}
-              onChange={(e) => setTheme(e.target.value)}
-              title="Choose appearance"
-              aria-label="Appearance theme"
+          <div className="header-menu-wrap">
+            <button
+              type="button"
+              className="btn btn-sm btn-icon theme-symbol-btn"
+              aria-haspopup="menu"
+              aria-expanded={themeMenuOpen}
+              aria-label={`Appearance theme: ${theme}`}
+              title={`Theme: ${THEMES.find((t) => t.id === theme)?.label || theme}`}
+              onClick={() => {
+                setThemeMenuOpen((v) => !v);
+                setAccountMenuOpen(false);
+              }}
             >
-              {THEMES.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.icon} {t.label}
-                </option>
-              ))}
-            </select>
+              <span aria-hidden="true">{THEMES.find((t) => t.id === theme)?.icon || '☀️'}</span>
+            </button>
+            {themeMenuOpen && (
+              <div className="header-dropdown-menu" role="menu" aria-label="Appearance theme">
+                {THEMES.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={theme === t.id}
+                    className={`header-menu-item ${theme === t.id ? 'active' : ''}`}
+                    onClick={() => {
+                      setTheme(t.id);
+                      setThemeMenuOpen(false);
+                    }}
+                  >
+                    <span aria-hidden="true">{t.icon}</span>
+                    <span>{t.label}</span>
+                    {theme === t.id && <span className="menu-check" aria-hidden="true">✓</span>}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {latencyMs !== null && status === 'live' && (
@@ -421,13 +466,41 @@ export default function App() {
           </button>
 
           {authState.user ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span className={`chip ${authState.user.role === 'admin' ? 'role-admin' : ''}`}>
-                {authState.user.name} · {authState.user.role}
-              </span>
-              <button type="button" className="btn btn-sm" onClick={handleLogout}>
-                Log out
+            <div className="header-menu-wrap">
+              <button
+                type="button"
+                className={`chip account-pill-btn ${authState.user.role === 'admin' ? 'role-admin' : ''}`}
+                aria-haspopup="menu"
+                aria-expanded={accountMenuOpen}
+                onClick={() => {
+                  setAccountMenuOpen((v) => !v);
+                  setThemeMenuOpen(false);
+                }}
+              >
+                <span>{authState.user.name} · {authState.user.role}</span>
+                <span className="caret-sm" aria-hidden="true">▾</span>
               </button>
+              {accountMenuOpen && (
+                <div className="header-dropdown-menu align-right" role="menu" aria-label="Account menu">
+                  <div className="header-menu-info">
+                    <div className="header-menu-name">{authState.user.name}</div>
+                    <div className="header-menu-email">{authState.user.email}</div>
+                  </div>
+                  <div className="header-menu-divider" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="header-menu-item danger"
+                    onClick={() => {
+                      setAccountMenuOpen(false);
+                      handleLogout();
+                    }}
+                  >
+                    <span aria-hidden="true">↩</span>
+                    <span>Log out</span>
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <button type="button" className="btn btn-sm btn-primary" onClick={() => setShowAuth(true)}>

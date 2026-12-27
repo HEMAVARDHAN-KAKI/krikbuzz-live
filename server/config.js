@@ -46,7 +46,7 @@ export const config = {
   redisUrl: (process.env.REDIS_URL || '').trim(),
   ai: {
     geminiApiKey: (process.env.GEMINI_API_KEY || '').trim(),
-    geminiModel: process.env.GEMINI_MODEL || 'gemini-2.0-flash',
+    geminiModel: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     groqApiKey: (process.env.GROQ_API_KEY || '').trim(),
     groqModel: process.env.GROQ_MODEL || 'llama-3.1-8b-instant',
     openrouterApiKey: (process.env.OPENROUTER_API_KEY || '').trim(),

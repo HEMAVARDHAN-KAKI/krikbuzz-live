@@ -362,21 +362,22 @@ export default function App() {
             <span aria-hidden="true">🔍</span> Search
           </button>
 
-          <div className="theme-switcher" role="group" aria-label="Appearance theme">
-            {THEMES.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                className={`theme-btn ${theme === t.id ? 'active' : ''}`}
-                aria-pressed={theme === t.id}
-                title={`Switch to ${t.label} theme`}
-                aria-label={`${t.label} theme`}
-                onClick={() => setTheme(t.id)}
-              >
-                <span aria-hidden="true">{t.icon}</span>
-                <span className="theme-btn-label">{t.label}</span>
-              </button>
-            ))}
+          <div className="theme-dropdown-wrap">
+            <label htmlFor="theme-select" className="sr-only">Appearance theme</label>
+            <select
+              id="theme-select"
+              className="theme-select"
+              value={theme}
+              onChange={(e) => setTheme(e.target.value)}
+              title="Choose appearance"
+              aria-label="Appearance theme"
+            >
+              {THEMES.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.icon} {t.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           {latencyMs !== null && status === 'live' && (

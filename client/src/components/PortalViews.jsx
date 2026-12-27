@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import CountryMap from './CountryMap.jsx';
 import PlayerAvatar from './PlayerAvatar.jsx';
-import { FORMAT_TABS, FORMAT_RANKINGS } from '../data/rankingsData.js';
+import { FORMAT_TABS, RANKING_YEARS, getRankingsForYear } from '../data/rankingsData.js';
 import { getSquad } from '../data/squadsData.js';
 import { SquadList } from './SquadsPanel.jsx';
 import PlayerStatsModal from './PlayerStatsModal.jsx';
@@ -654,12 +654,16 @@ function RankDelta({ delta = 0 }) {
 }
 
 export function RankingsView({ matches, category }) {
-  const [formatId, setFormatId] = useState('T20'); // T20 | ODI | WTC | BBL | SA20
+  const [formatId, setFormatId] = useState('T20'); // T20 | ODI | WTC | IPL | BBL | SA20
+  const [year, setYear] = useState('2026');        // 2026 | 2025 | 2024 | 2023
   const [subTab, setSubTab] = useState('teams');   // teams | batters | bowlers
   const [selectedPlayer, setSelectedPlayer] = useState(null);
 
   const formatMeta = FORMAT_TABS.find((f) => f.id === formatId) || FORMAT_TABS[0];
-  const dataset = FORMAT_RANKINGS[category]?.[formatId] || FORMAT_RANKINGS.men.T20;
+  const dataset = useMemo(
+    () => getRankingsForYear(category, formatId, year),
+    [category, formatId, year]
+  );
 
   // Live computed ratings straight from active Krikbuzz simulator matches
   const liveRows = useMemo(() => {
@@ -694,12 +698,28 @@ export function RankingsView({ matches, category }) {
 
   return (
     <section className="portal-section">
-      <div className="portal-section-head">
+      <div className="portal-section-head" style={{ flexWrap: 'wrap' }}>
         <div>
-          <h2 className="portal-heading">Format Rankings · {category === 'women' ? "Women's" : "Men's"}</h2>
-          <div className="card-sub">Switch between T20, ODI, WTC, BBL, and SA20 tables</div>
+          <h2 className="portal-heading">Format Rankings · {category === 'women' ? "Women's" : "Men's"} ({year})</h2>
+          <div className="card-sub">Switch format and year (2023–2026) across T20, ODI, WTC, IPL, BBL, and SA20</div>
         </div>
-        <span className="chip">{formatMeta.badge}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <label htmlFor="ranking-year-select" className="sr-only">Ranking year</label>
+          <select
+            id="ranking-year-select"
+            className="theme-select tabular"
+            value={year}
+            onChange={(e) => setYear(e.target.value)}
+            aria-label="Ranking season year"
+          >
+            {RANKING_YEARS.map((y) => (
+              <option key={y} value={y}>
+                {y === '2026' ? `${y} (Current)` : y}
+              </option>
+            ))}
+          </select>
+          <span className="chip">{formatMeta.badge}</span>
+        </div>
       </div>
 
       {/* Primary Format Switcher: T20 / ODI / WTC / BBL / SA20 */}
@@ -750,13 +770,13 @@ export function RankingsView({ matches, category }) {
       <div className="card" style={{ marginBottom: 14 }}>
         <div className="card-header">
           <div>
-            <h3 className="card-title">{dataset.subtitle || displayTitle}</h3>
+            <h3 className="card-title">{dataset.subtitle || displayTitle} · {year}</h3>
             <div className="card-sub">
               {dataset.isWTC
-                ? 'World Test Championship Cycle Standings (PCT%)'
+                ? `World Test Championship ${year} Cycle Standings (PCT%)`
                 : dataset.isLeague
-                ? 'Reference season table (illustrative snapshot)'
-                : 'Reference international ranking snapshot (illustrative)'}
+                ? `Reference ${year} season table (illustrative snapshot)`
+                : `Reference ${year} international ranking snapshot (illustrative)`}
             </div>
           </div>
           <span className="chip tabular">{formatMeta.label}</span>
@@ -904,11 +924,13 @@ export function RankingsView({ matches, category }) {
           player={selectedPlayer}
           formatId={formatId}
           formatLabel={
-            category === 'women' && formatId === 'BBL'
-              ? 'WBBL'
-              : category === 'women' && formatId === 'IPL'
-              ? 'WPL'
-              : formatMeta.label
+            `${year} · ${
+              category === 'women' && formatId === 'BBL'
+                ? 'WBBL'
+                : category === 'women' && formatId === 'IPL'
+                ? 'WPL'
+                : formatMeta.label
+            }`
           }
           subTab={subTab}
           category={category}

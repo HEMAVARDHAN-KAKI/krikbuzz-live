@@ -5,6 +5,106 @@
  * NOTE: Reference snapshots are clearly marked in the UI as illustrative
  * season snapshots; live match ratings from the active simulator are shown separately.
  */
+export const RANKING_YEARS = ['2026', '2025', '2024', '2023'];
+
+// Deterministic historical rotation presets so every year (2023-2026)
+// displays realistic season shifts across Teams, Batters, and Bowlers.
+const YEAR_OFFSETS = {
+  '2026': { shift: 0, ratingDelta: 0 },
+  '2025': { shift: 1, ratingDelta: -6 },
+  '2024': { shift: 2, ratingDelta: -12 },
+  '2023': { shift: 3, ratingDelta: -18 },
+};
+
+// Explicit IPL champion-first ordering overrides by season
+const IPL_CHAMPION_ORDER = {
+  '2026': ['KKR', 'SRH', 'RR', 'RCB', 'CSK', 'DC', 'LSG', 'GT', 'PBKS', 'MI'],
+  '2025': ['RCB', 'MI', 'PBKS', 'GT', 'DC', 'SRH', 'KKR', 'LSG', 'RR', 'CSK'],
+  '2024': ['KKR', 'SRH', 'RR', 'RCB', 'CSK', 'DC', 'LSG', 'GT', 'PBKS', 'MI'],
+  '2023': ['CSK', 'GT', 'MI', 'LSG', 'RR', 'RCB', 'KKR', 'PBKS', 'DC', 'SRH'],
+};
+
+const WPL_CHAMPION_ORDER = {
+  '2026': ['DC-W', 'MI-W', 'RCB-W', 'UPW', 'GG'],
+  '2025': ['MI-W', 'DC-W', 'RCB-W', 'GG', 'UPW'],
+  '2024': ['RCB-W', 'DC-W', 'MI-W', 'UPW', 'GG'],
+  '2023': ['MI-W', 'DC-W', 'UPW', 'RCB-W', 'GG'],
+};
+
+function rotateList(arr, shift) {
+  if (!arr.length || shift === 0) return arr;
+  const s = shift % arr.length;
+  return [...arr.slice(s), ...arr.slice(0, s)];
+}
+
+export function getRankingsForYear(category = 'men', formatId = 'T20', year = '2026') {
+  const base = FORMAT_RANKINGS[category]?.[formatId] || FORMAT_RANKINGS.men.T20;
+  if (year === '2026') return base;
+
+  const { shift, ratingDelta } = YEAR_OFFSETS[year] || YEAR_OFFSETS['2026'];
+  const yNum = Number(year);
+
+  let orderedTeams = rotateList(base.teams, shift);
+  if (formatId === 'IPL') {
+    const order = category === 'women' ? WPL_CHAMPION_ORDER[year] : IPL_CHAMPION_ORDER[year];
+    if (order) {
+      orderedTeams = order
+        .map((code) => base.teams.find((t) => t.code === code))
+        .filter(Boolean);
+    }
+  }
+
+  const teams = orderedTeams.map((t, idx) => {
+    const rank = idx + 1;
+    const prevRank = t.rank;
+    const delta = prevRank - rank;
+    if (base.isWTC) {
+      const pctNum = Math.max(22, Math.min(88, 72 - idx * 6.4 + (yNum % 3)));
+      return {
+        ...t,
+        rank,
+        pct: `${pctNum.toFixed(2)}%`,
+        rating: Number(pctNum.toFixed(1)),
+        delta,
+      };
+    }
+    if (base.isLeague) {
+      const basePts = formatId === 'IPL' && category === 'men' ? 20 : formatId === 'SA20' ? 30 : 14;
+      const pts = Math.max(4, basePts - idx * 2 + (idx === 0 ? 0 : (yNum % 2)));
+      return {
+        ...t,
+        rank,
+        rating: pts,
+        nrr: `${idx < Math.ceil(orderedTeams.length / 2) ? '+' : '-'}${(0.15 + Math.abs(idx - orderedTeams.length / 2) * 0.24).toFixed(2)}`,
+        delta,
+      };
+    }
+    return {
+      ...t,
+      rank,
+      rating: Math.max(60, t.rating + ratingDelta + (idx === 0 ? 8 : -idx * 2)),
+      points: t.points ? Math.max(1500, t.points - shift * 140 - idx * 90) : t.points,
+      delta,
+    };
+  });
+
+  const adjustPlayers = (list, isBowler) =>
+    rotateList(list, shift + (isBowler ? 1 : 0)).map((p, idx) => {
+      const rank = idx + 1;
+      const rating = base.isLeague
+        ? Math.max(isBowler ? 8 : 220, Number(p.rating) - idx * (isBowler ? 1 : 28) + (yNum % 3) * (isBowler ? 1 : 12))
+        : Math.max(580, Number(p.rating) + ratingDelta - idx * 8 + (idx === 0 ? 18 : 0));
+      return { ...p, rank, rating, delta: p.rank - rank };
+    });
+
+  return {
+    ...base,
+    teams,
+    batters: adjustPlayers(base.batters, false),
+    bowlers: adjustPlayers(base.bowlers, true),
+  };
+}
+
 export const FORMAT_TABS = [
   { id: 'T20', label: 'T20', full: 'T20 Internationals', badge: 'INTL' },
   { id: 'ODI', label: 'ODI', full: 'One Day Internationals', badge: 'INTL' },
